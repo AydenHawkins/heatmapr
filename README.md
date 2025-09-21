@@ -15,3 +15,7 @@ The script first checks if the appropriate Wi-Fi dongle is connected to the devi
 Then it runs tcpdump, cleans some data, and writes it to a file in the samples/ directory. The name of the file corresponds to the date and time that the script was run.
 For testing purposes, the script creates a new file each time as of now. The data in the file is in the following format: Timestamp, RSSI, MAC Address
 
+
+Raw tcmpdump Output Example (More Details in the Design Document):
+
+19:29:55.816606 958062941us tsft 6.0 Mb/s 2412 MHz 11g -72dBm signal -72dBm signal antenna 0 -75dBm signal antenna 1 0us BSSID:c8:08:73:8f:2a:98 DA:ff:ff:ff:ff:ff:ff SA:c8:08:73:8f:2a:98 Beacon (Lighthouse_Resident_WiFi) [6.0* 9.0 12.0* 18.0 24.0* 36.0 48.0 54.0 Mbit] ESS CH: 1, PRIVACY
