@@ -1,5 +1,8 @@
 Client:
-
+wireframes: https://www.figma.com/design/JClCchChAjZ977ck5EU4bd/seng401-project-jahc?node-id=6-242
+https://react.dev/
+https://react.dev/learn
+https://www.w3schools.com/react/
 
 Server:
 
