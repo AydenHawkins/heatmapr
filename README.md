@@ -5,6 +5,10 @@ https://react.dev/learn
 https://www.w3schools.com/react/
 
 Server:
+This project uses PostgreSQL (https://www.postgresql.org/) as the database management system. 
+This project uses ExpressJS (https://expressjs.com/) as the backend applicaiton framework.
+  - You can get started using Express by following the instructions on their website here: https://expressjs.com/en/starter/installing.html
+  - To learn more about ExpressJS, checkout the following YouTube video by freecodecamp: https://youtu.be/Oe421EPjeBE?si=k4oFyq49zpyCtIYq
 
 
 Endpoint:
