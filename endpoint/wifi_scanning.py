@@ -2,6 +2,9 @@ import subprocess
 import time
 from datetime import datetime
 
+PACKET_TIME = 0
+MAC_START = 6
+
 def has_correct_dongle():
     result = subprocess.run(["lsusb"], capture_output=True, text=True)
     return "TP-Link 802.11ac NIC" in result.stdout
@@ -31,14 +34,16 @@ def run_tcpdump(interface="wlan1", output_file=None):
             for line in process.stdout:
                 parts = line.split()
                 try:
-                    packet_time = parts[0]
+                    packet_time = parts[PACKET_TIME]
                     
-                    RSSI = parts[parts.index("signal") - 1]
+                    rssi = parts[parts.index("signal") - 1]
+                    RSSI_END = rssi.index("d")
+                    rssi = rssi[:RSSI_END]
                     
-                    MAC_index = [i for i,p in enumerate(parts) if p.startswith("BSSID:")]
-                    MAC = parts[MAC_index[0]][6:] if MAC_index else ""
+                    mac_index = [i for i,p in enumerate(parts) if p.startswith("BSSID:")]
+                    mac = parts[mac_index[0]][MAC_START:] if mac_index else ""
                     
-                    outfile.write(f"{packet_time}, {RSSI}, {MAC}\n")
+                    outfile.write(f"{packet_time}, {rssi}, {mac}\n")
                 except Exception as e:
                     continue
         except KeyboardInterrupt:
@@ -52,8 +57,10 @@ if __name__ == "__main__":
         if not is_in_monitor_mode():
             print("Setting the dongle to monitor mode")
             set_to_monitor()
+            print("Now in monitor mode")
         else:
             print("The dongle was already in monitor mode")
+        print("Running tcpdump. Use Control+C to exit.")
         run_tcpdump()
     else:
         print("The Wi-Fi dongle is not inserted")
