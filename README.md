@@ -9,7 +9,11 @@ This project uses PostgreSQL (https://www.postgresql.org/) as the database manag
 This project uses ExpressJS (https://expressjs.com/) as the backend applicaiton framework.
   - You can get started using Express by following the instructions on their website here: https://expressjs.com/en/starter/installing.html
   - To learn more about ExpressJS, checkout the following YouTube video by freecodecamp: https://youtu.be/Oe421EPjeBE?si=k4oFyq49zpyCtIYq
-
+To run the ExpressJS project:
+  1. Navigate to the server directory: cd .\server\
+  2. In terminal enter: npm start
+  3. In brower follow the URL: localhost:3000/hello
+  4. terminate project with ctrl + c
 
 Endpoint:
 
