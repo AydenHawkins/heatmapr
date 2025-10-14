@@ -1,55 +1,156 @@
+"""Wi-Fi signal capture and processing module.
+
+This module uses tcpdump to read live Wi-Fi frames, extracts MAC addresses,
+RSSI values, and timestamps, and writes the results to a JSON file for later
+processing.
+"""
+
 import subprocess
-import time
 from datetime import datetime
+import json
+import sys
 
 PACKET_TIME = 0
 MAC_START = 6
 
+
 def has_correct_dongle():
-    result = subprocess.run(["lsusb"], capture_output=True, text=True)
+    """Checks if the device the script is being run on has the correct Wi-Fi dongle
+
+    Returns:
+        bool: Whether the device has the correct Wi-Fi dongle
+    """
+    result = subprocess.run(["lsusb"], capture_output=True, text=True, check=False)
     return "TP-Link 802.11ac NIC" in result.stdout
 
+
 def set_to_monitor(interface="wlan1"):
-    subprocess.run(["sudo", "ip", "link", "set", interface, "down"])
-    subprocess.run(["sudo", "iw", interface, "set", "monitor", "control"])
-    subprocess.run(["sudo", "ip", "link", "set", interface, "up"])
-    
+    """Sets the interface into monitor mode
+
+    Args:
+        interface (str, optional): The interface to set into monitor mode
+
+    Returns:
+        None
+    """
+    subprocess.run(["sudo", "ip", "link", "set", interface, "down"], check=False)
+    subprocess.run(["sudo", "iw", interface, "set", "monitor", "control"], check=False)
+    subprocess.run(["sudo", "ip", "link", "set", interface, "up"], check=False)
+
+
 def is_in_monitor_mode(interface="wlan1"):
-    result = subprocess.run(["iw", "dev", interface, "info"], capture_output=True, text=True)
+    """Checks if the interface is in monitor mode
+
+    Args:
+        interface (str, optional): The interface to check
+
+    Returns:
+        bool: If the interface is in monitor mode
+    """
+    result = subprocess.run(
+        ["iw", "dev", interface, "info"], capture_output=True, text=True, check=False
+    )
     return "type monitor" in result.stdout
-    
+
+
 def run_tcpdump(interface="wlan1", output_file=None):
+    """Runs the tcpdump command and collects the data to a log file
+
+    Args:
+        interface (str, optional): The interface that will be used to listen for data
+        output_file (str, optional): The path to the JSON log file
+
+    Returns:
+        None
+    """
     if output_file is None:
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
         filename = f"samples/{interface}_{timestamp}_.txt"
     else:
         filename = output_file
-    with open(filename, "w") as outfile:
-        outfile.write("time, RSSI, MAC\n")
-        
-        command = ["sudo", "tcpdump", "-i", interface, "-n", "-v", "-e"]
-        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
-        
+
+    start_json_file(filename)
+
+    command = ["sudo", "tcpdump", "-i", interface, "-n", "-v", "-e"]
+
+    with subprocess.Popen(
+        command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True
+    ) as process:
         try:
+            first_line = True
             for line in process.stdout:
                 parts = line.split()
                 try:
                     packet_time = parts[PACKET_TIME]
-                    
-                    rssi = parts[parts.index("signal") - 1]
-                    RSSI_END = rssi.index("d")
-                    rssi = rssi[:RSSI_END]
-                    
-                    mac_index = [i for i,p in enumerate(parts) if p.startswith("BSSID:")]
+
+                    rssi = parts[parts.index("signal") - 1] if "signal" in parts else ""
+                    rssi_end = rssi.index("d")
+                    rssi = rssi[:rssi_end]
+
+                    mac_index = [
+                        i for i, p in enumerate(parts) if p.startswith("BSSID:")
+                    ]
                     mac = parts[mac_index[0]][MAC_START:] if mac_index else ""
-                    
-                    outfile.write(f"{packet_time}, {rssi}, {mac}\n")
-                except Exception as e:
+
+                    new_reading = {
+                        "mac": f"{mac}",
+                        "rssi": f"{rssi}",
+                        "localTime": f"{packet_time}",
+                    }
+                    append_reading(filename, new_reading, first_line)
+                    first_line = False
+                except IndexError:
                     continue
         except KeyboardInterrupt:
             process.terminate()
-        
-        
+            end_json_file(filename)
+
+
+def start_json_file(filename):
+    """Begin  the JSON file setting it up to be ready to receive readings
+
+    Args:
+        filename (str): Path to the JSON file
+
+    Returns:
+        None
+    """
+    with open(filename, "w", encoding="utf-8") as outfile:
+        header = {"timestamp": datetime.now().strftime("%Y-%m-%d"), "readings": []}
+        outfile.write("{\n")
+        outfile.write(f'    "timestamp": "{header["timestamp"]}", \n')
+        outfile.write('    "readings": [\n')
+
+
+def append_reading(filename, reading, first=False):
+    """Append a single reading to the JSON file.
+
+    Args:
+        filename (str): Path to the JSON file
+        reading (dict): Wi-Fi reading data containing MAC, RSSI, and local time
+        first (bool, optional): Whether this is the first reading being added
+
+    Returns:
+        None
+    """
+    with open(filename, "a", encoding="utf-8") as outfile:
+        if not first:
+            outfile.write(",\n")
+        json.dump(reading, outfile, indent=6)
+
+
+def end_json_file(filename):
+    """Append to the JSON file (ending it) to keep the correct structure.
+
+    Args:
+        filename (str): Path to the JSON file
+
+    Returns:
+        None
+    """
+    with open(filename, "a", encoding="utf-8") as outfile:
+        outfile.write("\n   ]\n}")
+
 
 if __name__ == "__main__":
     if has_correct_dongle():
@@ -64,4 +165,4 @@ if __name__ == "__main__":
         run_tcpdump()
     else:
         print("The Wi-Fi dongle is not inserted")
-        exit(1)
+        sys.exit(1)

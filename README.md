@@ -17,6 +17,9 @@ To run the ExpressJS project:
 
 Endpoint:
 
+ - Linting/Code Formatting - 
+All endpoint scripts use black for autoformatting the python code, and pylint for static analysis.
+
 To run the inital scanning script -
   1. Open a Linux CLI
   2. Ensure tcpdump is installed and up-to-date
