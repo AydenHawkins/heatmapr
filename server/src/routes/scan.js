@@ -8,7 +8,9 @@ router.post('/', async (req, res) => {
         const scan = await prisma.scan.create({
             data: {
                 timestamp: new Date(timestamp),
-                endpointId: parseInt(endpointId),
+                endpoint: {
+                    connect: { id: parseInt(endpointId) }
+                },
                 readings: {
                     create: readings.map(reading => ({
                         mac: reading.mac,
