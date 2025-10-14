@@ -5,15 +5,18 @@ const prisma = require('../db');
 router.post('/', async (req, res) => {
     try {
         const { timestamp, endpointId, readings } = req.body;
+
         const scan = await prisma.scan.create({
             data: {
                 timestamp: new Date(timestamp),
-                endpointId: parseInt(endpointId),
+                endpoint: {
+                    connect: { id: parseInt(endpointId) }
+                },
                 readings: {
                     create: readings.map(reading => ({
                         mac: reading.mac,
-                        rssi: reading.rssi,
-                        localTime: new Date(reading.localTime),
+                        rssi: parseInt(reading.rssi),
+                        localTime: new Date(`${timestamp}T${reading.localTime}`)
                     }))
                 }
             },
@@ -27,6 +30,7 @@ router.post('/', async (req, res) => {
 
         res.status(201).json(scan);
     } catch (error) {
+        console.error('Error creating scan:', error);
         res.status(500).json({ error: 'Internal server error' });
     }
 });

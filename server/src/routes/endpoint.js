@@ -80,10 +80,47 @@ router.delete('/:id', async (req, res) => {
     }
 });
 
-// TODO implement updating and retrieving status of endpoints
+// GET /api/endpoints/status - Get status of all endpoints or a specific endpoint by ID
 router.get('/status', async (req, res) => {
-    // Placeholder for status retrieval logic
-    res.status(501).json({ error: 'Not implemented' });
+    try {
+        const { id } = req.query;
+
+        let endpoints;
+
+        if (id) {
+            const endpoint = await prisma.endpoint.findUnique({
+                where: { id: parseInt(id) },
+                select: {
+                    id: true,
+                    name: true,
+                    isOnline: true,
+                    lastSeen: true
+                }
+            });
+
+            if (!endpoint) {
+                return res.status(404).json({ error: `Endpoint with id ${id} not found` });
+            }
+
+            endpoints = endpoint;
+        } else {
+            endpoints = await prisma.endpoint.findMany({
+                select: {
+                    id: true,
+                    name: true,
+                    isOnline: true,
+                    lastSeen: true
+                }
+            });
+        }
+
+        res.json(endpoints);
+
+    } catch (error) {
+        console.error('Error fetching endpoint status:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
 });
+
 
 module.exports = router;
