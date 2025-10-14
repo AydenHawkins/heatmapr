@@ -15,8 +15,46 @@ datasource db {
 }
 
 model Endpoint {
-  id       Int       @id @default(autoincrement())
-  name     String
-  lastSeen DateTime?
-  online   Boolean   @default(false)
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  location  String?
+  lastSeen  DateTime?
+  isOnline  Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  scans Scan[]
+}
+
+model Scan {
+  id        Int      @id @default(autoincrement())
+  timestamp DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  endpointId Int
+  endpoint   Endpoint  @relation(fields: [endpointId], references: [id])
+  readings   Reading[]
+}
+
+model Reading {
+  id        Int      @id @default(autoincrement())
+  mac       String
+  rssi      Int
+  localTime DateTime
+
+  scanId Int
+  scan   Scan @relation(fields: [scanId], references: [id])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+}
+
+enum Role {
+  USER
+  ADMIN
 }
