@@ -2,6 +2,33 @@ const express = require('express');
 const router = express.Router();
 const prisma = require('../db');
 
-//TODO implement scan logic here
+router.post('/', async (req, res) => {
+    try {
+        const { timestamp, endpointId, readings } = req.body;
+        const scan = await prisma.scan.create({
+            data: {
+                timestamp: new Date(timestamp),
+                endpointId: parseInt(endpointId),
+                readings: {
+                    create: readings.map(reading => ({
+                        mac: reading.mac,
+                        rssi: reading.rssi,
+                        localTime: new Date(reading.localTime),
+                    }))
+                }
+            },
+            include: { readings: true }
+        });
+
+        await prisma.endpoint.update({
+            where: { id: parseInt(endpointId) },
+            data: { lastSeen: new Date(timestamp), isOnline: true }
+        });
+
+        res.status(201).json(scan);
+    } catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+});
 
 module.exports = router;
