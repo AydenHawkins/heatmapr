@@ -9,11 +9,29 @@ This project uses PostgreSQL (https://www.postgresql.org/) as the database manag
 This project uses ExpressJS (https://expressjs.com/) as the backend applicaiton framework.
   - You can get started using Express by following the instructions on their website here: https://expressjs.com/en/starter/installing.html
   - To learn more about ExpressJS, checkout the following YouTube video by freecodecamp: https://youtu.be/Oe421EPjeBE?si=k4oFyq49zpyCtIYq
-To run the ExpressJS project:
-  1. Navigate to the server directory: cd .\server\
+
+To run the ExpressJS server:
+
+  1. Navigate to the server directory
   2. In terminal enter: npm start
-  3. In brower follow the URL: localhost:3000/hello
+  3. In brower follow the URL: localhost:4000/hello
   4. terminate project with ctrl + c
+
+Server linter: ESLint
+
+Setting up Postgres with Docker:
+
+1. Install either:
+  a. Docker Desktop: https://www.docker.com/products/docker-desktop/
+  a. Docker Engine: https://docs.docker.com/engine/install
+2. Navigate to server directory
+3. Configure environment variables and database url
+4. Start Postgres in Docker: docker compose -f docker-compose.yml up -d (img: postgres:latest)
+5. Display active container: docker ps
+5. Generate prisma client (if needed): npx prisma generate --schema ./prisma/schema.prisma
+6. Apply Schema: npx prisma migrate deploy --schema ./prisma/schema.prisma
+7. Open prisma studio: npx prisma studio --schema .prisma/schema.prisma
+
 
 Endpoint:
 
