@@ -1,5 +1,5 @@
 """This module grabs the api key from a config file outside the repo and 
-	attempts to authenticate with the server.
+attempts to authenticate with the server.
 """
 
 import json
