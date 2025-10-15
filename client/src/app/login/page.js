@@ -1,4 +1,4 @@
-"use client";
+"use client"; 
 
 /*Basically the entire form is ai generated, with edits made to the text and CSS to fit the app
 actually handling the submit and making the API call still needs to be implemented*/
