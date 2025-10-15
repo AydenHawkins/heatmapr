@@ -64,8 +64,8 @@ def run_tcpdump(interface="wlan1", output_file=None):
         None
     """
     if output_file is None:
-        timestamp = datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
-        filename = f"samples/{interface}_{timestamp}_.txt"
+        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        filename = f"samples/{interface}_{timestamp}_.json"
     else:
         filename = output_file
 
