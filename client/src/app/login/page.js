@@ -5,6 +5,7 @@ actually handling the submit and making the API call still needs to be implement
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
+import { useEffect } from "react";
 
 export default function LoginPage() {
     const [email, setEmail] = useState("");
@@ -45,9 +46,11 @@ export default function LoginPage() {
         }
     }
 
-    if(Cookies.get('ID')) {
+    useEffect(() => {
+    if (Cookies.get('ID')) {
         router.push('/heatmap');
     }
+}, [router]);
     
     return (
         <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-200 dark:from-gray-900 dark:to-gray-800">
