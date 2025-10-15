@@ -4,12 +4,13 @@
 actually handling the submit and making the API call still needs to be implemented*/
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Cookies from "js-cookie";
 
 export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const router = useRouter();
-        const [error, setError] = useState("");
+    const [error, setError] = useState("");
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -25,6 +26,11 @@ export default function LoginPage() {
             console.log(response.status);
 
             if (response.status === 200) {
+                if (Cookies.get('ID')) {
+                    Cookies.remove('ID');
+                }
+                //change from hard coded cookie to userID when sent by the database
+                Cookies.set('ID', 'UserID', { expires: 7})
                 router.push('/heatmap');
             } else if (response.status === 201) {
                 setError("Your password is incorrect");
@@ -39,6 +45,10 @@ export default function LoginPage() {
         }
     }
 
+    if(Cookies.get('ID')) {
+        router.push('/heatmap');
+    }
+    
     return (
         <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-200 dark:from-gray-900 dark:to-gray-800">
             <div className="w-full max-w-md bg-white dark:bg-gray-950 rounded-xl shadow-lg p-8 border border-gray-200 dark:border-gray-800">
