@@ -23,4 +23,4 @@ jobs:
         pylint $(git ls-files '*.py')
     - name: Analysing code format with black
       run: |
-        black --check --diff --no-color --quiet $(git ls-files '*.py')
+        black --check $(git ls-files '*.py')
