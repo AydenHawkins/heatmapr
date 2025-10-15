@@ -1,5 +1,4 @@
-"""This module gets the api key from a file and tries to authenticate.
-"""
+"""This module gets the api key from a file and tries to authenticate."""
 
 import json
 import requests
