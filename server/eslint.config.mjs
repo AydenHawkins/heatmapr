@@ -10,6 +10,12 @@ export default defineConfig([
     extends: ["js/recommended"],
     languageOptions: { globals: globals.node },
   },
-  { files: ["**/*.js"], languageOptions: { sourceType: "commonjs" } },
+  {
+    files: ["**/*.js"],
+    languageOptions: { sourceType: "commonjs" },
+  },
   pluginReact.configs.flat.recommended,
+  {
+    ignores: ["prisma/**", "*.prisma", "node_modules/**", "dist/**"],
+  },
 ]);
