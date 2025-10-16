@@ -24,10 +24,13 @@ jobs:
           node-version: '22'
 
       - name: Install dependencies
+        working-directory: ./server
         run: npm ci
 
       - name: Run Prettier check (fail if issues)
+        working-directory: ./server
         run: npx prettier --check .
 
       - name: Run ESLint (fail if issues)
+        working-directory: ./server
         run: npx eslint . --max-warnings=0
