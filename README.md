@@ -18,6 +18,7 @@ To run the ExpressJS server:
   4. terminate project with ctrl + c
 
 Server linter: ESLint
+Docker Image: https://hub.docker.com/_/postgres/
 
 Setting up Postgres with Docker:
 
