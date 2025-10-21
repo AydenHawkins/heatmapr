@@ -4,6 +4,7 @@ require("dotenv").config();
 
 const scanRouter = require("./routes/scan");
 const endpointRouter = require("./routes/endpoint");
+const userRouter = require("./routes/user");
 
 const app = express();
 
@@ -12,7 +13,9 @@ app.use(express.json());
 
 app.use("/api/scans", scanRouter);
 app.use("/api/endpoints", endpointRouter);
+app.use("/api/user", userRouter);
 
+// Simple test route
 app.get("/hello", (req, res) => {
   res.json({ message: "Hello back!" });
 });
