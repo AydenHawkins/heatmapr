@@ -17,9 +17,32 @@ export default function RegisterPage() {
 			setError("Passwords do not match.");
 			return;
 		}
-		// add api logic here
-	}
+		try {
+			const response = await fetch("https://abf450ba-826e-4936-8308-9fc2e5b09e25.mock.pstmn.io/email", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({ email, password })
+			});
 
+			console.log(response.status);
+
+			if (response.status === 201) {
+				setSuccess("Registration successful. You can now log in");
+			} else if (response.status === 409) {
+				setError("An account with that email already exists.");
+			} else if (response.status === 400) {
+				setError("Invalid email or password.");
+			} else {
+				setError("An error occurred. Please try again.");
+				console.log(response.status);
+			}
+		} catch (error) {
+			console.error("Error logging in:", error);
+		}
+	}
+}
 	return (
 		<main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-200 dark:from-gray-900 dark:to-gray-800">
 			<div className="w-full max-w-md bg-white dark:bg-gray-950 rounded-xl shadow-lg p-8 border border-gray-200 dark:border-gray-800">
@@ -76,4 +99,3 @@ export default function RegisterPage() {
 			</div>
 		</main>
 	);
-}
