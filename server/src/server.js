@@ -14,8 +14,10 @@ app.use("/api/scans", scanRouter);
 app.use("/api/endpoints", endpointRouter);
 
 app.get("/hello", (req, res) => {
-  res.json({ message: "Hello back!" });
+    res.json({ message: "Hello back!" });
 });
 
 const PORT = process.env.PORT || 5001;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, "0.0.0.0", () =>
+    console.log(`Server running on port ${PORT}`)
+);
