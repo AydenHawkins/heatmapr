@@ -42,7 +42,6 @@ export default function RegisterPage() {
 			console.error("Error logging in:", error);
 		}
 	}
-}
 	return (
 		<main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-200 dark:from-gray-900 dark:to-gray-800">
 			<div className="w-full max-w-md bg-white dark:bg-gray-950 rounded-xl shadow-lg p-8 border border-gray-200 dark:border-gray-800">
@@ -99,3 +98,4 @@ export default function RegisterPage() {
 			</div>
 		</main>
 	);
+}
