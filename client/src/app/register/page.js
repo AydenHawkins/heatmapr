@@ -18,22 +18,23 @@ export default function RegisterPage() {
 			return;
 		}
 		try {
-			const response = await fetch("https://abf450ba-826e-4936-8308-9fc2e5b09e25.mock.pstmn.io/email", {
+			const response = await fetch("http://localhost:4000/api/user", {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json"
 				},
 				body: JSON.stringify({ email, password })
 			});
+			const data = await response.json();
 
 			console.log(response.status);
 
 			if (response.status === 201) {
 				setSuccess("Registration successful. You can now log in");
 			} else if (response.status === 409) {
-				setError("An account with that email already exists.");
+				setError(data.error || "User already exists.");
 			} else if (response.status === 400) {
-				setError("Invalid email or password.");
+				setError(data.error || "Invalid email or password.");
 			} else {
 				setError("An error occurred. Please try again.");
 				console.log(response.status);
