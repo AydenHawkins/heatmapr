@@ -31,7 +31,7 @@ Setting up Postgres with Docker:
 5. Display active container: docker ps
 5. Generate prisma client (if needed): npx prisma generate --schema ./prisma/schema.prisma
 6. Apply Schema: npx prisma migrate deploy --schema ./prisma/schema.prisma
-7. Open prisma studio: npx prisma studio --schema .prisma/schema.prisma
+7. Open prisma studio: npx prisma studio --schema ./prisma/schema.prisma
 
 
 Endpoint:
