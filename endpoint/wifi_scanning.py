@@ -9,9 +9,11 @@ import subprocess
 from datetime import datetime
 import json
 import sys
+import os
 
 PACKET_TIME = 0
 MAC_START = 6
+BASE_DIR = "/home/pi/seng401-project-jahc/endpoint/samples"
 
 
 def has_correct_dongle():
@@ -65,7 +67,8 @@ def run_tcpdump(interface="wlan1", output_file=None):
     """
     if output_file is None:
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        filename = f"samples/{interface}_{timestamp}_.json"
+        filename = f"{interface}_{timestamp}_.json"
+        filename = os.path.join(BASE_DIR, filename)
     else:
         filename = output_file
 
