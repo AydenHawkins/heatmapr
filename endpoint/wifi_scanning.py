@@ -10,10 +10,15 @@ from datetime import datetime
 import json
 import sys
 import os
+import signal
 
 PACKET_TIME = 0
 MAC_START = 6
 BASE_DIR = "/home/pi/seng401-project-jahc/endpoint/samples"
+
+TIMESTAMP = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+FILE_ENDING = f"wlan1_{TIMESTAMP}_.json"
+FULL_FILENAME = os.path.join(BASE_DIR, FILE_ENDING)
 
 
 def has_correct_dongle():
@@ -155,7 +160,24 @@ def end_json_file(filename):
         outfile.write("\n   ]\n}")
 
 
+def handle_exit(_signum, _frame):
+    """Handler for when the script is killed, we still end the JSON.
+
+    Args:
+        signum (int): type of interrupt
+        frame (types.FrameType): current stack frame from signal
+
+    Returns:
+        None
+    """
+    end_json_file(FULL_FILENAME)
+    sys.exit(0)
+
+
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, handle_exit)
+    signal.signal(signal.SIGINT, handle_exit)
+
     if has_correct_dongle():
         print("The appropriate dongle was found")
         if not is_in_monitor_mode():
@@ -165,7 +187,7 @@ if __name__ == "__main__":
         else:
             print("The dongle was already in monitor mode")
         print("Running tcpdump. Use Control+C to exit.")
-        run_tcpdump()
+        run_tcpdump(output_file=FULL_FILENAME)
     else:
         print("The Wi-Fi dongle is not inserted")
         sys.exit(1)
