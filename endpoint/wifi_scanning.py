@@ -11,6 +11,7 @@ import json
 import sys
 import os
 import signal
+from authentication import send_data
 
 PACKET_TIME = 0
 MAC_START = 6
@@ -171,8 +172,8 @@ def handle_exit(_signum, _frame):
         None
     """
     end_json_file(FULL_FILENAME)
+    send_data(FULL_FILENAME)
     sys.exit(0)
-
 
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, handle_exit)
