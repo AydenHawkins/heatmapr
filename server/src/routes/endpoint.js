@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 const prisma = require("../db");
 
+const generateApiKey = require("../utilities/generateApiKey");
+
 // GET /api/endpoints - Retrieve all endpoints
 router.get("/", async (req, res) => {
   try {
@@ -35,15 +37,14 @@ router.get("/status", async (req, res) => {
       });
 
       if (!endpoint) {
-        return res
-          .status(404)
-          .json({ error: `Endpoint with id ${endpointId} not found` });
+        return res.status(404).json({
+          error: `Endpoint with id ${endpointId} not found`,
+        });
       }
 
       return res.json(endpoint);
     }
 
-    // If no id, return all endpoints
     const endpoints = await prisma.endpoint.findMany({
       select: {
         id: true,
@@ -78,21 +79,61 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// POST /api/endpoints - Register a new endpoint
+// POST /api/endpoints - Register a new endpoint (with API key generation)
 router.post("/", async (req, res) => {
   const { name, location, lastSeen, isOnline } = req.body;
   try {
+    const apiKey = generateApiKey();
+
     const newEndpoint = await prisma.endpoint.create({
       data: {
         name,
         location: location ? location : null,
         lastSeen: lastSeen ? lastSeen : null,
-        isOnline,
+        isOnline: isOnline !== undefined ? isOnline : false,
+        apiKey,
+        isActive: true,
       },
     });
     res.status(201).json(newEndpoint);
   } catch (error) {
     console.error("Error creating endpoint:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// POST /api/endpoints/:id/regenerate-key - Regenerate API key for an endpoint
+router.post("/:id/regenerate-key", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const endpointId = parseInt(id);
+    if (isNaN(endpointId)) {
+      return res.status(400).json({ error: "Invalid endpoint id" });
+    }
+
+    const existingEndpoint = await prisma.endpoint.findUnique({
+      where: { id: endpointId },
+    });
+
+    if (!existingEndpoint) {
+      return res.status(404).json({ error: "Endpoint not found" });
+    }
+
+    const newApiKey = generateApiKey();
+
+    const updatedEndpoint = await prisma.endpoint.update({
+      where: { id: endpointId },
+      data: { apiKey: newApiKey },
+    });
+
+    res.json({
+      id: updatedEndpoint.id,
+      name: updatedEndpoint.name,
+      apiKey: updatedEndpoint.apiKey,
+      message: "API key regenerated successfully",
+    });
+  } catch (error) {
+    console.error("Error regenerating API key:", error);
     res.status(500).json({ error: "Internal server error" });
   }
 });

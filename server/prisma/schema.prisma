@@ -17,6 +17,8 @@ datasource db {
 model Endpoint {
   id        Int       @id @default(autoincrement())
   name      String    @unique
+  apiKey    String    @unique
+  isActive  Boolean   @default(true)
   location  String?
   lastSeen  DateTime?
   isOnline  Boolean   @default(false)
