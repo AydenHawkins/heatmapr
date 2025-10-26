@@ -108,7 +108,7 @@ def run_tcpdump(interface="wlan1", output_file=None):
                     }
                     append_reading(filename, new_reading, first_line)
                     first_line = False
-                except IndexError:
+                except (IndexError, ValueError):
                     continue
         except KeyboardInterrupt:
             process.terminate()
@@ -174,6 +174,7 @@ def handle_exit(_signum, _frame):
     end_json_file(FULL_FILENAME)
     send_data(FULL_FILENAME)
     sys.exit(0)
+
 
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, handle_exit)
