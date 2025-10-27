@@ -9,9 +9,17 @@ import subprocess
 from datetime import datetime
 import json
 import sys
+import os
+import signal
+from authentication import send_data
 
 PACKET_TIME = 0
 MAC_START = 6
+BASE_DIR = "/home/pi/seng401-project-jahc/endpoint/samples"
+
+TIMESTAMP = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+FILE_ENDING = f"wlan1_{TIMESTAMP}_.json"
+FULL_FILENAME = os.path.join(BASE_DIR, FILE_ENDING)
 
 
 def has_correct_dongle():
@@ -65,7 +73,8 @@ def run_tcpdump(interface="wlan1", output_file=None):
     """
     if output_file is None:
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        filename = f"samples/{interface}_{timestamp}_.json"
+        filename = f"{interface}_{timestamp}_.json"
+        filename = os.path.join(BASE_DIR, filename)
     else:
         filename = output_file
 
@@ -99,7 +108,7 @@ def run_tcpdump(interface="wlan1", output_file=None):
                     }
                     append_reading(filename, new_reading, first_line)
                     first_line = False
-                except IndexError:
+                except (IndexError, ValueError):
                     continue
         except KeyboardInterrupt:
             process.terminate()
@@ -152,7 +161,25 @@ def end_json_file(filename):
         outfile.write("\n   ]\n}")
 
 
+def handle_exit(_signum, _frame):
+    """Handler for when the script is killed, we still end the JSON.
+
+    Args:
+        signum (int): type of interrupt
+        frame (types.FrameType): current stack frame from signal
+
+    Returns:
+        None
+    """
+    end_json_file(FULL_FILENAME)
+    send_data(FULL_FILENAME)
+    sys.exit(0)
+
+
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, handle_exit)
+    signal.signal(signal.SIGINT, handle_exit)
+
     if has_correct_dongle():
         print("The appropriate dongle was found")
         if not is_in_monitor_mode():
@@ -162,7 +189,7 @@ if __name__ == "__main__":
         else:
             print("The dongle was already in monitor mode")
         print("Running tcpdump. Use Control+C to exit.")
-        run_tcpdump()
+        run_tcpdump(output_file=FULL_FILENAME)
     else:
         print("The Wi-Fi dongle is not inserted")
         sys.exit(1)
