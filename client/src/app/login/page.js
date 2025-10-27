@@ -16,7 +16,7 @@ export default function LoginPage() {
     async function handleSubmit(e) {
         e.preventDefault();
         try {
-            const response = await fetch("http://localhost:4000/api/user", {
+            const response = await fetch("http://localhost:4000/api/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -26,22 +26,18 @@ export default function LoginPage() {
 
             console.log(response.status);
 
-            if (response.status === 200) {
+            if (response.status === 201) {
                 const data = await response.json();
-                const jwt = data.token || data.jwt;
+                const jwt = data.id;
                 if (jwt) {
                     Cookies.set('ID', jwt, { expires: 1 });
                     router.push('/heatmap');
                 } else {
                     setError("Login succeeded but no token received.");
                 }
-            } else if (response.status === 400) {
-                setError("Your password is incorrect");
-            } else if (response.status === 409) {
-                setError("No account found with that email.");
             } else {
-                setError("An error occurred. Please try again.");
-                console.log(response.status);
+                const data = await response.json();
+                setError(data.error || "An error occurred. Please try again.");
             }
         } catch (error) {
             console.error("Error logging in:", error);
