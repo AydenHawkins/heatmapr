@@ -1,9 +1,12 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
+const { tokenAuth } = require("./middleware/tokenAuth");
 
 const scanRouter = require("./routes/scan");
 const endpointRouter = require("./routes/endpoint");
+const userRouter = require("./routes/user");
+const loginRouter = require("./routes/login");
 
 const app = express();
 
@@ -12,9 +15,12 @@ app.use(express.json());
 
 app.use("/api/scans", scanRouter);
 app.use("/api/endpoints", endpointRouter);
+app.use("/api/user", userRouter);
+app.use("/api/login", loginRouter);
 
-app.get("/hello", (req, res) => {
-  res.json({ message: "Hello back!" });
+// Simple test route with access token requirement
+app.get("/hello", tokenAuth, (req, res) => {
+  res.json({ message: `Hello back user ${req.userId}!` });
 });
 
 const PORT = process.env.PORT || 5001;
