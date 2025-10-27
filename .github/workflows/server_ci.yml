@@ -1,0 +1,36 @@
+name: CI - Backend (Express.js)
+
+on:
+  push:
+    branches:
+      - main
+      - feature/*
+  pull_request:
+    branches:
+      - main
+      - feature/*
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        working-directory: ./server
+        run: npm ci
+
+      - name: Run Prettier check (fail if issues)
+        working-directory: ./server
+        run: npx prettier --check .
+
+      - name: Run ESLint (fail if issues)
+        working-directory: ./server
+        run: npx eslint src --max-warnings=0
