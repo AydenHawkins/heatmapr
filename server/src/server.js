@@ -25,21 +25,21 @@ const validator = new EndpointValidator(10);
 validator.start();
 
 process.on("SIGTERM", () => {
-    console.log("SIGTERM received, shutting down gracefully...");
-    validator.stop();
+  console.log("SIGTERM received, shutting down gracefully...");
+  validator.stop();
 });
 
 process.on("SIGINT", () => {
-    console.log("SIGINT received, shutting down gracefully...");
-    validator.stop();
+  console.log("SIGINT received, shutting down gracefully...");
+  validator.stop();
 });
 
 // Simple test route with access token requirement
 app.get("/hello", tokenAuth, (req, res) => {
-    res.json({ message: `Hello back user ${req.userId}!` });
+  res.json({ message: `Hello back user ${req.userId}!` });
 });
 
 const PORT = process.env.PORT || 5001;
 app.listen(PORT, "0.0.0.0", () =>
-    console.log(`Server running on port ${PORT}`)
+  console.log(`Server running on port ${PORT}`),
 );
