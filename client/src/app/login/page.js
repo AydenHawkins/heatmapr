@@ -16,7 +16,7 @@ export default function LoginPage() {
     async function handleSubmit(e) {
         e.preventDefault();
         try {
-            const response = await fetch("https://abf450ba-826e-4936-8308-9fc2e5b09e25.mock.pstmn.io/email", {
+            const response = await fetch("http://localhost:4000/api/user", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -27,15 +27,17 @@ export default function LoginPage() {
             console.log(response.status);
 
             if (response.status === 200) {
-                if (Cookies.get('ID')) {
-                    Cookies.remove('ID');
+                const data = await response.json();
+                const jwt = data.token || data.jwt;
+                if (jwt) {
+                    Cookies.set('ID', jwt, { expires: 1 });
+                    router.push('/heatmap');
+                } else {
+                    setError("Login succeeded but no token received.");
                 }
-                //change from hard coded cookie to userID when sent by the database
-                Cookies.set('ID', 'UserID', { expires: 7})
-                router.push('/heatmap');
-            } else if (response.status === 201) {
+            } else if (response.status === 400) {
                 setError("Your password is incorrect");
-            } else if (response.status === 202) {
+            } else if (response.status === 409) {
                 setError("No account found with that email.");
             } else {
                 setError("An error occurred. Please try again.");
