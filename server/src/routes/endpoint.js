@@ -31,8 +31,11 @@ router.get("/status", async (req, res) => {
         select: {
           id: true,
           name: true,
+          location: true,
           isOnline: true,
+          isActive: true,
           lastSeen: true,
+          lastScan: true,
         },
       });
 
@@ -49,8 +52,11 @@ router.get("/status", async (req, res) => {
       select: {
         id: true,
         name: true,
+        location: true,
         isOnline: true,
+        isActive: true,
         lastSeen: true,
+        lastScan: true,
       },
     });
 

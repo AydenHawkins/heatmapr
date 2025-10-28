@@ -36,7 +36,8 @@ router.post("/", async (req, res) => {
     await prisma.endpoint.update({
       where: { id: endpointId },
       data: {
-        lastSeen: new Date(timestamp),
+        lastScan: new Date(timestamp),
+        lastSeen: new Date(),
         isOnline: true,
       },
     });
