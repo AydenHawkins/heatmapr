@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const scanController = require("../controllers/scanController");
-const { apiKeyAuth } = require("../middleware/auth");
+const { apiKeyAuth } = require("../middleware/apiKeyAuth");
 
 // POST /api/scans - Pi sends scan data (requires API key)
 router.post("/", apiKeyAuth, scanController.createScan);

@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const endpointController = require("../controllers/endpointController");
-const { tokenAuth } = require("../middleware/auth");
+const { tokenAuth } = require("../middleware/tokenAuth");
 
 // Public routes (read-only)
 router.get("/", endpointController.getAllEndpoints);
@@ -11,9 +11,9 @@ router.get("/:id", endpointController.getEndpointById);
 // Protected routes (require authentication)
 router.post("/", tokenAuth, endpointController.createEndpoint);
 router.post(
-  "/:id/regenerate-key",
-  tokenAuth,
-  endpointController.regenerateApiKey,
+    "/:id/regenerate-key",
+    tokenAuth,
+    endpointController.regenerateApiKey
 );
 router.put("/:id", tokenAuth, endpointController.updateEndpoint);
 router.delete("/:id", tokenAuth, endpointController.deleteEndpoint);

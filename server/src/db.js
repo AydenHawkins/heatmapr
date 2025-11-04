@@ -1,6 +1,4 @@
 const { PrismaClient } = require("../generated/prisma");
-const prisma = new PrismaClient({
-  log: ["query", "error", "warn"],
-});
+const prisma = new PrismaClient({});
 
 module.exports = prisma;
