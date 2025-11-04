@@ -1,52 +1,18 @@
 const express = require("express");
 const router = express.Router();
-const prisma = require("../db");
-const apiKeyAuth = require("../middleware/apiKeyAuth");
+const scanController = require("../controllers/scanController");
+const { apiKeyAuth } = require("../middleware/auth");
 
-router.use(apiKeyAuth);
+// POST /api/scans - Pi sends scan data (requires API key)
+router.post("/", apiKeyAuth, scanController.createScan);
 
-router.post("/", async (req, res) => {
-  try {
-    const { timestamp, readings } = req.body;
-    const endpointId = req.endpoint.id;
+// GET /api/scans/:id - Get specific scan by ID
+router.get("/:id", scanController.getScanById);
 
-    if (!timestamp || !readings || !Array.isArray(readings)) {
-      return res.status(400).json({
-        error: "Missing required fields: timestamp and readings array",
-      });
-    }
+// GET /api/scans/endpoint/:endpointId - Get recent scans for an endpoint
+router.get("/endpoint/:endpointId", scanController.getRecentScansForEndpoint);
 
-    const scan = await prisma.scan.create({
-      data: {
-        timestamp: new Date(timestamp),
-        endpoint: {
-          connect: { id: endpointId },
-        },
-        readings: {
-          create: readings.map((reading) => ({
-            mac: reading.mac,
-            rssi: parseInt(reading.rssi),
-            localTime: new Date(`${timestamp}T${reading.localTime}`),
-          })),
-        },
-      },
-      include: { readings: true },
-    });
-
-    await prisma.endpoint.update({
-      where: { id: endpointId },
-      data: {
-        lastScan: new Date(timestamp),
-        lastSeen: new Date(),
-        isOnline: true,
-      },
-    });
-
-    res.status(201).json(scan);
-  } catch (error) {
-    console.error("Error creating scan:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-});
+// GET /api/scans - Get scans within time range (query params: startTime, endTime)
+router.get("/", scanController.getScansByTimeRange);
 
 module.exports = router;

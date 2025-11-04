@@ -1,12 +1,25 @@
 const prisma = require("../db");
 
+/**
+ * Service for monitoring endpoint health
+ * Periodically checks endpoints and marks offline ones
+ * Alerts when endpoints are online but not scanning
+ */
 class EndpointValidator {
-  constructor(heartbeatTimeoutMinutes = 5, scanTimeoutMinutes = 15) {
+  /**
+   * Create endpoint validator
+   * @param {number} heartbeatTimeoutMinutes - Minutes before marking offline
+   * @param {number} scanTimeoutMinutes - Minutes before warning about stale scans
+   */
+  constructor(heartbeatTimeoutMinutes = 5, scanTimeoutMinutes = 5) {
     this.heartbeatTimeoutMinutes = heartbeatTimeoutMinutes;
     this.scanTimeoutMinutes = scanTimeoutMinutes;
     this.intervalId = null;
   }
 
+  /**
+   * Start the validator - runs every minute
+   */
   start() {
     this.validateEndpoints();
 
@@ -19,6 +32,9 @@ class EndpointValidator {
     );
   }
 
+  /**
+   * Stop the validator
+   */
   stop() {
     if (this.intervalId) {
       clearInterval(this.intervalId);
@@ -27,6 +43,9 @@ class EndpointValidator {
     }
   }
 
+  /**
+   * Main validation logic - marks offline endpoints
+   */
   async validateEndpoints() {
     try {
       const heartbeatCutoff = new Date(
@@ -55,6 +74,10 @@ class EndpointValidator {
     }
   }
 
+  /**
+   * Check for endpoints that are online but not scanning
+   * Logs warnings but doesn't change status
+   */
   async checkStaleScanners() {
     const scanCutoff = new Date(
       Date.now() - this.scanTimeoutMinutes * 60 * 1000,
@@ -69,7 +92,8 @@ class EndpointValidator {
       select: {
         id: true,
         name: true,
-        location: true,
+        x: true,
+        y: true,
         lastSeen: true,
         lastScan: true,
       },
@@ -83,13 +107,21 @@ class EndpointValidator {
         const lastScanStr = endpoint.lastScan
           ? endpoint.lastScan.toISOString()
           : "never";
+        const coords =
+          endpoint.x !== null && endpoint.y !== null
+            ? `(${endpoint.x}, ${endpoint.y})`
+            : "(no coordinates)";
         console.log(
-          `  - ${endpoint.name} (ID: ${endpoint.id}) - Last scan: ${lastScanStr}`,
+          `  - ${endpoint.name} ${coords} (ID: ${endpoint.id}) - Last scan: ${lastScanStr}`,
         );
       });
     }
   }
 
+  /**
+   * Get health statistics for all endpoints
+   * @returns {Promise<Object|null>} Health stats or null on error
+   */
   async getHealthStats() {
     try {
       const heartbeatCutoff = new Date(

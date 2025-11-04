@@ -1,45 +1,67 @@
+require("dotenv").config();
+
 const express = require("express");
 const cors = require("cors");
-require("dotenv").config();
-const { tokenAuth } = require("./middleware/tokenAuth");
-const EndpointValidator = require("./services/endpointValidator");
+const prisma = require("./db");
+const EndpointValidator = require("./workers/endpointValidator");
+const PositionCalculator = require("./workers/positionCalculator");
 
+// Route imports
 const scanRouter = require("./routes/scan");
 const endpointRouter = require("./routes/endpoint");
 const userRouter = require("./routes/user");
 const loginRouter = require("./routes/login");
 const heartbeatRouter = require("./routes/heartbeat");
+const positionRouter = require("./routes/position");
 
 const app = express();
 
+// Middleware
 app.use(cors());
 app.use(express.json());
 
+// API Routes
 app.use("/api/scans", scanRouter);
 app.use("/api/endpoints", endpointRouter);
-app.use("/api/user", userRouter);
+app.use("/api/users", userRouter);
 app.use("/api/login", loginRouter);
 app.use("/api/heartbeat", heartbeatRouter);
+app.use("/api/positions", positionRouter);
 
-const validator = new EndpointValidator(10);
+// Health check endpoint
+app.get("/health", (req, res) => {
+  res.json({ status: "ok", timestamp: new Date().toISOString() });
+});
+
+// Start endpoint validator service
+const validator = new EndpointValidator(5, 5);
 validator.start();
 
-process.on("SIGTERM", () => {
-  console.log("SIGTERM received, shutting down gracefully...");
+// Start position calculator service - NEW
+const positionCalculator = new PositionCalculator(10); // Calculate every 10 seconds
+positionCalculator.start();
+
+// Graceful shutdown handler
+const gracefulShutdown = async (signal) => {
+  console.log(`${signal} received, shutting down gracefully...`);
+
+  // Stop workers
   validator.stop();
-});
+  positionCalculator.stop();
 
-process.on("SIGINT", () => {
-  console.log("SIGINT received, shutting down gracefully...");
-  validator.stop();
-});
+  // Close Prisma connection
+  await prisma.$disconnect();
+  console.log("Database connections closed");
 
-// Simple test route with access token requirement
-app.get("/hello", tokenAuth, (req, res) => {
-  res.json({ message: `Hello back user ${req.userId}!` });
-});
+  process.exit(0);
+};
 
+process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+process.on("SIGINT", () => gracefulShutdown("SIGINT"));
+
+// Start server
 const PORT = process.env.PORT || 5001;
-app.listen(PORT, "0.0.0.0", () =>
-  console.log(`Server running on port ${PORT}`),
-);
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
+});
