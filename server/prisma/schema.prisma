@@ -19,33 +19,61 @@ model Endpoint {
   name      String    @unique
   apiKey    String    @unique
   isActive  Boolean   @default(true)
-  location  String?
+  
+  // Physical coordinates in meters
+  x         Float?
+  y         Float?
+  z         Float?    @default(0.0)
+  
+  // Status tracking
   lastSeen  DateTime?
-  isOnline  Boolean   @default(false)
+  lastScan  DateTime?
+  isOnline  Boolean    @default(false)
+  
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
   scans Scan[]
+  
+  @@index([isActive, isOnline])
 }
 
 model Scan {
-  id        Int      @id @default(autoincrement())
-  timestamp DateTime @default(now())
-  createdAt DateTime @default(now())
+  id          Int      @id @default(autoincrement())
+  piTimestamp DateTime 
+  createdAt   DateTime @default(now())
 
   endpointId Int
-  endpoint   Endpoint  @relation(fields: [endpointId], references: [id])
+  endpoint   Endpoint  @relation(fields: [endpointId], references: [id], onDelete: Cascade)
   readings   Reading[]
+  
+  @@index([endpointId, createdAt])
 }
 
 model Reading {
   id        Int      @id @default(autoincrement())
-  mac       String
-  rssi      Int
-  localTime DateTime
-
+  mac       String  
+  rssi      Int      
+  localTime DateTime 
+  
   scanId Int
-  scan   Scan @relation(fields: [scanId], references: [id])
+  scan   Scan @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  
+  @@index([mac, localTime])
+  @@index([scanId])
+}
+
+model DevicePosition {
+  id           Int      @id @default(autoincrement())
+  mac          String   
+  x            Float    
+  y            Float    
+  timestamp    DateTime @default(now())
+  
+  endpointIds  Int[]  
+  
+  @@index([mac, timestamp(sort: Desc)])
+  @@index([timestamp])
 }
 
 model User {
