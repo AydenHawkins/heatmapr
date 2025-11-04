@@ -1,9 +1,11 @@
+require("dotenv").config();
+
 const express = require("express");
 const cors = require("cors");
-require("dotenv").config();
-const { tokenAuth } = require("./middleware/tokenAuth");
+const prisma = require("./db");
 const EndpointValidator = require("./services/endpointValidator");
 
+// Route imports
 const scanRouter = require("./routes/scan");
 const endpointRouter = require("./routes/endpoint");
 const userRouter = require("./routes/user");
@@ -12,34 +14,46 @@ const heartbeatRouter = require("./routes/heartbeat");
 
 const app = express();
 
+// Middleware
 app.use(cors());
 app.use(express.json());
 
+// API Routes
 app.use("/api/scans", scanRouter);
 app.use("/api/endpoints", endpointRouter);
-app.use("/api/user", userRouter);
+app.use("/api/users", userRouter);
 app.use("/api/login", loginRouter);
 app.use("/api/heartbeat", heartbeatRouter);
 
-const validator = new EndpointValidator(10);
+// Health check endpoint
+app.get("/health", (req, res) => {
+    res.json({ status: "ok", timestamp: new Date().toISOString() });
+});
+
+// Start endpoint validator service
+const validator = new EndpointValidator(5, 5);
 validator.start();
 
-process.on("SIGTERM", () => {
-  console.log("SIGTERM received, shutting down gracefully...");
-  validator.stop();
-});
+// Graceful shutdown handler
+const gracefulShutdown = async (signal) => {
+    console.log(`${signal} received, shutting down gracefully...`);
 
-process.on("SIGINT", () => {
-  console.log("SIGINT received, shutting down gracefully...");
-  validator.stop();
-});
+    // Stop validator
+    validator.stop();
 
-// Simple test route with access token requirement
-app.get("/hello", tokenAuth, (req, res) => {
-  res.json({ message: `Hello back user ${req.userId}!` });
-});
+    // Close Prisma connection
+    await prisma.$disconnect();
+    console.log("Database connections closed");
 
+    process.exit(0);
+};
+
+process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+process.on("SIGINT", () => gracefulShutdown("SIGINT"));
+
+// Start server
 const PORT = process.env.PORT || 5001;
-app.listen(PORT, "0.0.0.0", () =>
-  console.log(`Server running on port ${PORT}`),
-);
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
+    console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
+});

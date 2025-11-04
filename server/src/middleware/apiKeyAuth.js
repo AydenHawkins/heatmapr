@@ -23,9 +23,9 @@ const apiKeyAuth = async (req, res, next) => {
         req.endpoint = endpoint;
         next();
     } catch (error) {
-        console.error("Authentication error:", error);
+        console.error("API key authentication error:", error);
         res.status(500).json({ error: "Authentication failed" });
     }
 };
 
-module.exports = apiKeyAuth;
+module.exports = { apiKeyAuth };
