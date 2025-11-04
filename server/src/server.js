@@ -30,7 +30,7 @@ app.use("/api/positions", positionRouter);
 
 // Health check endpoint
 app.get("/health", (req, res) => {
-    res.json({ status: "ok", timestamp: new Date().toISOString() });
+  res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
 // Start endpoint validator service
@@ -43,17 +43,17 @@ positionCalculator.start();
 
 // Graceful shutdown handler
 const gracefulShutdown = async (signal) => {
-    console.log(`${signal} received, shutting down gracefully...`);
+  console.log(`${signal} received, shutting down gracefully...`);
 
-    // Stop workers
-    validator.stop();
-    positionCalculator.stop();
+  // Stop workers
+  validator.stop();
+  positionCalculator.stop();
 
-    // Close Prisma connection
-    await prisma.$disconnect();
-    console.log("Database connections closed");
+  // Close Prisma connection
+  await prisma.$disconnect();
+  console.log("Database connections closed");
 
-    process.exit(0);
+  process.exit(0);
 };
 
 process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
@@ -62,6 +62,6 @@ process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 // Start server
 const PORT = process.env.PORT || 5001;
 app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
-    console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
 });
