@@ -10,7 +10,6 @@ class HeartbeatController {
      */
     async receiveHeartbeat(req, res) {
         try {
-            // req.endpoint is set by apiKeyAuth middleware
             const endpointId = req.endpoint.id;
 
             await heartbeatService.processHeartbeat(endpointId);
