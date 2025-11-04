@@ -11,9 +11,9 @@ router.get("/:id", endpointController.getEndpointById);
 // Protected routes (require authentication)
 router.post("/", tokenAuth, endpointController.createEndpoint);
 router.post(
-    "/:id/regenerate-key",
-    tokenAuth,
-    endpointController.regenerateApiKey
+  "/:id/regenerate-key",
+  tokenAuth,
+  endpointController.regenerateApiKey,
 );
 router.put("/:id", tokenAuth, endpointController.updateEndpoint);
 router.delete("/:id", tokenAuth, endpointController.deleteEndpoint);

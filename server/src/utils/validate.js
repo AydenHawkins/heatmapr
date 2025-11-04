@@ -4,8 +4,8 @@
  * @returns {boolean} True if valid email format
  */
 const validateEmail = (email) => {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(String(email).toLowerCase());
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return re.test(String(email).toLowerCase());
 };
 
 /**
@@ -19,10 +19,10 @@ const validateEmail = (email) => {
  * @returns {boolean} True if password meets requirements
  */
 const validatePassword = (password) => {
-    return /^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(password);
+  return /^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(password);
 };
 
 module.exports = {
-    validateEmail,
-    validatePassword,
+  validateEmail,
+  validatePassword,
 };

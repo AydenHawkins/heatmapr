@@ -5,7 +5,7 @@ const crypto = require("crypto");
  * @returns {string} 64-character hexadecimal API key
  */
 function generateApiKey() {
-    return crypto.randomBytes(32).toString("hex");
+  return crypto.randomBytes(32).toString("hex");
 }
 
 module.exports = generateApiKey;
