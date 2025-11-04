@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const prisma = require("../db");
 
-const generateApiKey = require("../utilities/generateApiKey");
+const generateApiKey = require("../utils/generateApiKey");
 
 // GET /api/endpoints - Retrieve all endpoints
 router.get("/", async (req, res) => {

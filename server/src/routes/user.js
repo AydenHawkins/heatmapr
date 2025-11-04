@@ -3,6 +3,7 @@ const bcrypt = require("bcryptjs");
 const prisma = require("../db");
 const router = express.Router();
 const { validateEmail, validatePassword } = require("../utils/validate");
+const { tokenAuth } = require("../middleware/tokenAuth");
 
 // GET /api/user - Retrieve all users
 router.get("/", async (req, res) => {
@@ -75,6 +76,26 @@ router.post("/", async (req, res) => {
       return res.status(409).json({ error: "Email already exists" });
     }
     res.status(500).json({ error: "Failed to create user" });
+  }
+});
+
+// DELETE /api/user/:id — only the logged-in user can delete their own account
+router.delete("/:id", tokenAuth, async (req, res) => {
+  const { id } = req.params;
+
+  if (req.userId !== id) {
+    return res.status(403).json({ error: "forbidden_not_resource_owner" });
+  }
+
+  try {
+    await prisma.user.delete({ where: { id } });
+    return res.status(204).end();
+  } catch (error) {
+    if (error?.code === "P2025") {
+      return res.status(404).json({ error: "User not found" });
+    }
+    console.error("Error deleting user:", error);
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
