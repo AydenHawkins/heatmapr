@@ -2,7 +2,7 @@
 that the endpoint is alive"""
 
 import json
-import requests
+from authentication import make_request
 
 
 def send_heartbeat():
@@ -27,19 +27,7 @@ def send_heartbeat():
 
     headers = {"x-api-key": api_key, "name": name}
 
-    try:
-        # response = requests.post(MOCK_URL, headers=headers, timeout=20)
-        response = requests.post(mock_url, headers=headers, timeout=20)
-        response.raise_for_status()
-        print(response.json())
-    except requests.exceptions.HTTPError as errh:
-        print("HTTP Error:", errh)
-    except requests.exceptions.ConnectionError as errc:
-        print("Connection Error:", errc)
-    except requests.exceptions.Timeout as errt:
-        print("Timeout Error:", errt)
-    except requests.exceptions.RequestException as err:
-        print("Unexpected Exception:", err)
+    make_request(mock_url, headers)
 
 
 if __name__ == "__main__":

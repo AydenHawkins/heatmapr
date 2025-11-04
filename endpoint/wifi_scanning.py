@@ -14,12 +14,12 @@ import signal
 from authentication import send_data
 
 PACKET_TIME = 0
-MAC_START = 6
+MAC_START = 3
 BASE_DIR = "/home/pi/seng401-project-jahc/endpoint/samples"
 
 TIMESTAMP = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 FILE_ENDING = f"wlan1_{TIMESTAMP}_.json"
-FULL_FILENAME = os.path.join(BASE_DIR, FILE_ENDING)
+TEMP_FILENAME = os.path.join(BASE_DIR, FILE_ENDING)
 
 
 def has_correct_dongle():
@@ -80,7 +80,18 @@ def run_tcpdump(interface="wlan1", output_file=None):
 
     start_json_file(filename)
 
-    command = ["sudo", "tcpdump", "-i", interface, "-n", "-v", "-e"]
+    command = [
+        "sudo",
+        "tcpdump",
+        "-i",
+        interface,
+        "-s",
+        "0",
+        "-n",
+        "-v",
+        "-e",
+        "wlan type mgt subtype probe-req",
+    ]
 
     with subprocess.Popen(
         command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True
@@ -96,9 +107,7 @@ def run_tcpdump(interface="wlan1", output_file=None):
                     rssi_end = rssi.index("d")
                     rssi = rssi[:rssi_end]
 
-                    mac_index = [
-                        i for i, p in enumerate(parts) if p.startswith("BSSID:")
-                    ]
+                    mac_index = [i for i, p in enumerate(parts) if p.startswith("SA:")]
                     mac = parts[mac_index[0]][MAC_START:] if mac_index else ""
 
                     new_reading = {
@@ -171,8 +180,8 @@ def handle_exit(_signum, _frame):
     Returns:
         None
     """
-    end_json_file(FULL_FILENAME)
-    send_data(FULL_FILENAME)
+    end_json_file(TEMP_FILENAME)
+    send_data(TEMP_FILENAME)
     sys.exit(0)
 
 
@@ -189,7 +198,7 @@ if __name__ == "__main__":
         else:
             print("The dongle was already in monitor mode")
         print("Running tcpdump. Use Control+C to exit.")
-        run_tcpdump(output_file=FULL_FILENAME)
+        run_tcpdump(output_file=TEMP_FILENAME)
     else:
         print("The Wi-Fi dongle is not inserted")
         sys.exit(1)
