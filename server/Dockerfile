@@ -6,6 +6,6 @@ COPY server/ .
 
 EXPOSE 4000
 
-RUN nmp install
+RUN npm install
 
 CMD [ "npm", "start" ]
