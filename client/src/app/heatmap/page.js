@@ -3,10 +3,12 @@
 import React, { useEffect, useState, useRef } from "react";
 import Cookies from "js-cookie";
 import h337 from "heatmap.js";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
     const [hasIdCookie, setHasIdCookie] = useState(undefined);
     const heatmapRef = useRef(null);
+    const router = useRouter();
 
     useEffect(() => {
         setHasIdCookie(Cookies.get("ID"));
@@ -35,6 +37,10 @@ export default function Home() {
         heatmapInstance.setData(data);
     }, []);
 
+    const goToSettings = () => {
+        router.push("/settings");
+    };
+
     return (
         <main>
             <div
@@ -42,6 +48,14 @@ export default function Home() {
                 className="fixed inset-0 z-0 overflow-hidden bg-cover bg-center"
                 style={{ backgroundImage: "url('floorplan.png')", width: '100vw', height: '100vh' }}
             ></div>
+            <div className="absolute top-4 right-4 z-10">
+                <button
+                    onClick={goToSettings}
+                    className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-lg shadow"
+                >
+                    Settings
+                </button>
+            </div>
         </main>
     )
 }
