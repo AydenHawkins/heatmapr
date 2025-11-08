@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const userController = require("../controllers/userController");
-const { tokenAuth } = require("../middleware/auth");
+const { tokenAuth } = require("../middleware/tokenAuth");
 
 // Public route - anyone can register
 router.post("/", userController.createUser);
