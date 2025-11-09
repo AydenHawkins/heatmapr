@@ -1,47 +1,117 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import Image from "next/image";
 import Cookies from "js-cookie";
 import h337 from "heatmap.js";
 
 export default function Home() {
     const [hasIdCookie, setHasIdCookie] = useState(undefined);
-    const heatmapRef = useRef(null);
+    const wrapperRef = useRef(null);
+    const overlayRef = useRef(null);
+    const [naturalSize, setNaturalSize] = useState(null);
 
-    useEffect(() => {
-        setHasIdCookie(Cookies.get("ID"));
-    }, []);
+    const normalizedPoints = useMemo(
+        () => [
+            { x: 0.2, y: 0.25, value: 8 },
+            { x: 0.4, y: 0.47, value: 6 },
+            { x: 0.6, y: 0.7, value: 10 },
+            { x: 0.75, y: 0.3, value: 4 },
+        ],
+        []
+    );
 
-    useEffect(() => {
+    const renderHeatmap = useCallback(() => {
+        const overlay = overlayRef.current;
+        const wrapper = wrapperRef.current;
+        if (!overlay || !wrapper || !naturalSize) return;
+
+        const wrapRect = wrapper.getBoundingClientRect();
+        const wrapperW = Math.round(wrapRect.width);
+        const wrapperH = Math.round(wrapRect.height);
+
+        const imgAspect = naturalSize.width / naturalSize.height;
+        const wrapAspect = wrapperW / wrapperH || 1;
+
+        let imageW, imageH, offsetX, offsetY;
+        if (wrapAspect > imgAspect) {
+            imageH = wrapperH;
+            imageW = Math.round(imageH * imgAspect);
+            offsetX = Math.round((wrapperW - imageW) / 2);
+            offsetY = 0;
+        } else {
+            imageW = wrapperW;
+            imageH = Math.round(imageW / imgAspect);
+            offsetX = 0;
+            offsetY = Math.round((wrapperH - imageH) / 2);
+        }
+
+        if (imageW <= 0 || imageH <= 0) {
+            requestAnimationFrame(() => renderHeatmap());
+            return;
+        }
+
+        overlay.style.position = "absolute";
+        overlay.style.left = `${offsetX}px`;
+        overlay.style.top = `${offsetY}px`;
+        overlay.style.width = `${imageW}px`;
+        overlay.style.height = `${imageH}px`;
+
+        overlay.innerHTML = "";
+
         const heatmapInstance = h337.create({
-            container: heatmapRef.current,
-            radius: 50,
+            container: overlay,
+            radius: Math.max(8, Math.round(Math.min(imageW, imageH) * 0.03)),
             maxOpacity: 0.6,
-            minOpacity: 0,
-            blur: 0.75
+            minOpacity: 0.0,
+            blur: 0.75,
         });
 
         const data = {
             max: 10,
-            data: [
-                { x: 350, y: 300, value: 6 },
-                { x: 500, y: 300, value: 6 },
-                { x: 350, y: 425, value: 6 },
-                { x: 500, y: 425, value: 6 },
-                { x: 900, y: 250, value: 10 }
-            ]
+            data: normalizedPoints.map((p) => ({
+                x: Math.min(Math.max(0, Math.round(p.x * imageW)), Math.max(0, imageW - 1)),
+                y: Math.min(Math.max(0, Math.round(p.y * imageH)), Math.max(0, imageH - 1)),
+                value: p.value,
+            })),
         };
 
-        heatmapInstance.setData(data);
+        try {
+            heatmapInstance.setData(data);
+        } catch (err) {
+            console.error("heatmap.setData error", { err, imageW, imageH, data });
+            setTimeout(() => renderHeatmap(), 50);
+        }
+    }, [normalizedPoints, naturalSize]);
+
+    useEffect(() => {
+        setHasIdCookie(Boolean(Cookies.get("ID")));
     }, []);
 
+    useEffect(() => {
+        renderHeatmap();
+        let t = null;
+        const onResize = () => {
+            clearTimeout(t);
+            t = setTimeout(() => renderHeatmap(), 150);
+        };
+        window.addEventListener("resize", onResize);
+    }, [renderHeatmap]);
+
     return (
-        <main>
-            <div
-                ref={heatmapRef}
-                className="fixed inset-0 z-0 overflow-hidden bg-cover bg-center"
-                style={{ backgroundImage: "url('floorplan.png')", width: '100vw', height: '100vh' }}
-            ></div>
+        <main className="fixed inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-900">
+            <div ref={wrapperRef} className="relative w-[95vw] h-[95vh]">
+                <Image
+                    src="/floorplan.png"
+                    alt="Floorplan"
+                    fill
+                    style={{ objectFit: "contain" }}
+                    onLoadingComplete={(result) => setNaturalSize({ width: result.naturalWidth, height: result.naturalHeight })}
+                    priority
+                />
+
+                <div ref={overlayRef} className="absolute inset-0 pointer-events-none z-10" />
+            </div>
         </main>
-    )
+    );
 }
