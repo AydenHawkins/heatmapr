@@ -13,6 +13,24 @@ export default function Home() {
     const [naturalSize, setNaturalSize] = useState(null);
     const router = useRouter();
 
+    useEffect(() => {
+            const token = Cookies.get("ID");
+            if (!token) {
+                router.replace("/login");
+            }
+        }, [router]);
+
+    async function fetchHeatmapData() {
+        const response = await fetch("http://localhost:4000/api/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            }
+        });
+        const data = await response.json();
+        return data.savedPositions;
+    }
+    
     const normalizedPoints = useMemo(
         () => [
             { x: 0.2, y: 0.25, value: 8 },
