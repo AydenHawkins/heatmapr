@@ -18,7 +18,7 @@ export default function RegisterPage() {
 			return;
 		}
 		try {
-			const response = await fetch("http://localhost:4000/api/user", {
+			const response = await fetch("http://localhost:4000/api/users", {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json"
