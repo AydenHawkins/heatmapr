@@ -125,6 +125,27 @@ class EndpointService {
         });
         return count > 0;
     }
+
+    /**
+     * Update endpoint position from measurements
+     * @param {number} id - Endpoint ID
+     * @param {number} distanceFromLeft - Distance from left wall in meters
+     * @param {number} distanceFromTop - Distance from top wall in meters
+     * @returns {Promise<Object>} Updated endpoint
+     */
+    async updatePositionFromMeasurements(
+        id,
+        distanceFromLeft,
+        distanceFromTop
+    ) {
+        return await prisma.endpoint.update({
+            where: { id },
+            data: {
+                x: distanceFromLeft,
+                y: distanceFromTop,
+            },
+        });
+    }
 }
 
 module.exports = new EndpointService();

@@ -1,7 +1,7 @@
 const prisma = require("../db");
 const fs = require("fs").promises;
 const path = require("path");
-const sizeOf = require("image-size");
+const sharp = require("sharp");
 
 /**
  * Service for managing floor plans
@@ -22,15 +22,15 @@ class FloorPlanService {
             filename
         );
 
-        // Get image dimensions
-        const dimensions = sizeOf(imagePath);
+        // Get image dimensions using sharp
+        const metadata = await sharp(imagePath).metadata();
 
         const floorPlan = await prisma.floorPlan.create({
             data: {
                 name,
                 imageUrl,
-                widthPixels: dimensions.width,
-                heightPixels: dimensions.height,
+                widthPixels: metadata.width,
+                heightPixels: metadata.height,
                 widthMeters: 0,
                 heightMeters: 0,
                 pixelsPerMeter: 0,

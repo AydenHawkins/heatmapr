@@ -95,6 +95,8 @@ model FloorPlan {
   heightPixels Int
   widthPixels  Int
 
+  pixelsPerMeter Float
+
   isActive      Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

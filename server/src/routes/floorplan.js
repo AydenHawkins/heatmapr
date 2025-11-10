@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const floorPlanController = require("../controllers/floorplanController");
 const { upload } = require("../middleware/upload");
-const { tokenAuth } = require("../middleware/auth");
+const { tokenAuth } = require("../middleware/tokenAuth");
 
 // All routes require authentication
 router.use(tokenAuth);
