@@ -1,4 +1,4 @@
-"""This module is responsible for continually notifying the server 
+"""This module is responsible for continually notifying the server
 that the endpoint is alive"""
 
 import json
