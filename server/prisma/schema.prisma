@@ -94,7 +94,10 @@ model FloorPlan {
 
   heightPixels Int
   widthPixels  Int
-  
+
+  isActive      Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([isActive])
 }
