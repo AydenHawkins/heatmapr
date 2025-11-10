@@ -6,6 +6,15 @@ import Cookies from "js-cookie";
 import h337 from "heatmap.js";
 import { useRouter } from "next/navigation";
 
+async function fetchActiveFloorplan() {
+    const response = await fetch("http://localhost:4000/api/floorplan/active", {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+    });
+    const data = await response.json();
+    return data;
+}
+
 async function fetchHeatmapData() {
     const response = await fetch("http://localhost:4000/api/heatmap", {
         method: "POST",
@@ -25,11 +34,11 @@ export default function Home() {
     const router = useRouter();
 
     useEffect(() => {
-            const token = Cookies.get("ID");
-            if (!token) {
-                router.replace("/login");
-            }
-        }, [router]);
+        const token = Cookies.get("ID");
+        if (!token) {
+            router.replace("/login");
+        }
+    }, [router]);
 
 
     const renderHeatmap = useCallback(() => {
@@ -38,7 +47,7 @@ export default function Home() {
         if (!overlay || !wrapper || !naturalSize) return;
 
         fetchHeatmapData()
-        
+
         const normalizedPoints = points.map(p => ({
             x: p.x,
             y: p.y,

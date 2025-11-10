@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const floorPlanController = require("../controllers/floorplanController");
+const floorPlanController = require("../controllers/floorPlanController");
 const { upload } = require("../middleware/upload");
 const { tokenAuth } = require("../middleware/tokenAuth");
 
