@@ -2,6 +2,7 @@ services:
   postgres:
     image: postgres:latest
     restart: unless-stopped
+    container_name: jhac_database
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
