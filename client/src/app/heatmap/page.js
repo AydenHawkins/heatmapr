@@ -6,6 +6,17 @@ import Cookies from "js-cookie";
 import h337 from "heatmap.js";
 import { useRouter } from "next/navigation";
 
+async function fetchHeatmapData() {
+    const response = await fetch("http://localhost:4000/api/heatmap", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        }
+    });
+    const points = await response.json();
+    return points.savedPositions;
+}
+
 export default function Home() {
     const [hasIdCookie, setHasIdCookie] = useState(undefined);
     const wrapperRef = useRef(null);
@@ -13,20 +24,26 @@ export default function Home() {
     const [naturalSize, setNaturalSize] = useState(null);
     const router = useRouter();
 
-    const normalizedPoints = useMemo(
-        () => [
-            { x: 0.2, y: 0.25, value: 8 },
-            { x: 0.4, y: 0.47, value: 6 },
-            { x: 0.6, y: 0.7, value: 10 },
-            { x: 0.75, y: 0.3, value: 4 },
-        ],
-        []
-    );
+    useEffect(() => {
+            const token = Cookies.get("ID");
+            if (!token) {
+                router.replace("/login");
+            }
+        }, [router]);
+
 
     const renderHeatmap = useCallback(() => {
         const overlay = overlayRef.current;
         const wrapper = wrapperRef.current;
         if (!overlay || !wrapper || !naturalSize) return;
+
+        fetchHeatmapData()
+        
+        const normalizedPoints = points.map(p => ({
+            x: p.x,
+            y: p.y,
+            value: 6
+        }));
 
         const wrapRect = wrapper.getBoundingClientRect();
         const wrapperW = Math.round(wrapRect.width);
@@ -84,7 +101,7 @@ export default function Home() {
             console.error("heatmap.setData error", { err, imageW, imageH, data });
             setTimeout(() => renderHeatmap(), 50);
         }
-    }, [normalizedPoints, naturalSize]);
+    }, [naturalSize]);
 
     useEffect(() => {
         setHasIdCookie(Boolean(Cookies.get("ID")));
