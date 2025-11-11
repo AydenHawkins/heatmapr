@@ -24,10 +24,25 @@ def send_data(filename):
     headers = {"x-api-key": api_key, "name": name}
     with open(filename, encoding="utf-8") as data_file:
         payload = json.load(data_file)
+    make_request(mock_url, headers, payload)
 
+
+def make_request(url, headers, payload=None):
+    """Making a request to the specified endpoint
+
+    Args:
+        url (str): the endpoint url
+        headers (dict): the required headers
+        payload (dict): the body
+
+    Returns:
+        None
+    """
     try:
-        # response = requests.post(MOCK_URL, headers=headers, timeout=20)
-        response = requests.post(mock_url, headers=headers, json=payload, timeout=20)
+        if payload is not None:
+            response = requests.post(url, headers=headers, json=payload, timeout=20)
+        else:
+            response = requests.post(url, headers=headers, timeout=20)
         response.raise_for_status()
         print(response.json())
     except requests.exceptions.HTTPError as errh:
