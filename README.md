@@ -20,18 +20,18 @@ To run the ExpressJS server:
 Server linter: ESLint
 Docker Image: https://hub.docker.com/_/postgres/
 
-Setting up Postgres with Docker:
+Setup & run application with Docker:
 
-1. Install either:
-  a. Docker Desktop: https://www.docker.com/products/docker-desktop/
-  a. Docker Engine: https://docs.docker.com/engine/install
-2. Navigate to server directory
-3. Configure environment variables and database url
-4. Start Postgres in Docker: docker compose -f docker-compose.yml up -d (img: postgres:latest)
-5. Display active container: docker ps
-5. Generate prisma client (if needed): npx prisma generate --schema ./prisma/schema.prisma
-6. Apply Schema: npx prisma migrate deploy --schema ./prisma/schema.prisma
-7. Open prisma studio: npx prisma studio --schema ./prisma/schema.prisma
+1. Install either Docker Desktop: https://www.docker.com/products/docker-desktop/
+2. Create environment files by copying example environment in root and server/prisma
+3. In root, build containers by running: docker compose build
+4. Start all services with: docker compose up -d
+5. Verify containers are running with: docker compose ps
+6. Open frontend at: http://localhost:3000
+7. Open prisma client by navigating to server then: npx prisma studio
+8. Stop system with: docker compose down
+** Only do step one for initial setup and with dependency changes **
+
 
 
 Endpoint:
