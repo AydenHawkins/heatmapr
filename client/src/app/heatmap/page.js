@@ -5,23 +5,15 @@ import Image from "next/image";
 import Cookies from "js-cookie";
 import h337 from "heatmap.js";
 import { useRouter } from "next/navigation";
-
-async function fetchHeatmapData() {
-    const response = await fetch("http://localhost:4000/api/heatmap", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        }
-    });
-    const points = await response.json();
-    return points.savedPositions;
-}
+import "../server";
 
 export default function Home() {
     const [hasIdCookie, setHasIdCookie] = useState(undefined);
     const wrapperRef = useRef(null);
     const overlayRef = useRef(null);
     const [naturalSize, setNaturalSize] = useState(null);
+    const [imagePath, setImagePath] = useState("");
+    const [imageError, setImageError] = useState(false);
     const router = useRouter();
 
     useEffect(() => {
@@ -32,12 +24,12 @@ export default function Home() {
         }, [router]);
 
 
-    const renderHeatmap = useCallback(() => {
+    const renderHeatmap = useCallback(async () => {
         const overlay = overlayRef.current;
         const wrapper = wrapperRef.current;
         if (!overlay || !wrapper || !naturalSize) return;
 
-        fetchHeatmapData()
+        const points = await fetchHeatmapData()
         
         const normalizedPoints = points.map(p => ({
             x: p.x,
@@ -108,6 +100,19 @@ export default function Home() {
     }, []);
 
     useEffect(() => {
+        const fetchCurFloorplan = async () => {
+            try {
+                const path = await fetchActiveFloorplan();
+                setImagePath(path);
+            }catch (err) {
+                console.error("Error fetching active floorplan:", err);
+                setImageError(true);
+            }
+        };
+        fetchCurFloorplan();
+    }, []);
+
+    useEffect(() => {
         renderHeatmap();
         let t = null;
         const onResize = () => {
@@ -115,7 +120,23 @@ export default function Home() {
             t = setTimeout(() => renderHeatmap(), 150);
         };
         window.addEventListener("resize", onResize);
+        return () => {
+            window.removeEventListener("resize", onResize);
+            clearTimeout(t);
+        };
     }, [renderHeatmap]);
+
+    const handleRetryFloorplan = async () => {
+        setImageError(false);
+        setNaturalSize(null);
+        try {
+            const path = await fetchActiveFloorplan();
+            setImagePath(path);
+        } catch (err) {
+            console.error("Retry fetch active floorplan failed:", err);
+            setImageError(true);
+        }
+    };
 
     const goToSettings = () => {
         router.push("/settings");
@@ -124,16 +145,44 @@ export default function Home() {
     return (
         <main className="fixed inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-900">
             <div ref={wrapperRef} className="relative w-[95vw] h-[95vh]">
-                <Image
-                    src="/floorplan.png"
-                    alt="Floorplan"
-                    fill
-                    style={{ objectFit: "contain" }}
-                    onLoadingComplete={(result) => setNaturalSize({ width: result.naturalWidth, height: result.naturalHeight })}
-                    priority
-                />
+                {imageError ? (
+                    <div className="flex flex-col items-center justify-center w-full h-full bg-white/80 dark:bg-black/60 rounded-lg p-6">
+                        <h2 className="text-xl font-semibold mb-2 text-red-700 dark:text-red-400">Failed to load floorplan</h2>
+                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-4 text-center">The floorplan image could not be loaded. Check your network.</p>
+                        <div className="flex gap-2">
+                            <button
+                                onClick={handleRetryFloorplan}
+                                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded"
+                            >
+                                Retry
+                            </button>
+                            <button
+                                onClick={() => setImageError(false)}
+                                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded"
+                            >
+                                Dismiss
+                            </button>
+                        </div>
+                    </div>
+                ) : (
+                    <>
+                        <Image
+                            key={imagePath}
+                            src={imagePath}
+                            alt="Floorplan"
+                            fill
+                            style={{ objectFit: "contain" }}
+                            onLoadingComplete={(result) => {
+                                setImageError(false);
+                                setNaturalSize({ width: result.naturalWidth, height: result.naturalHeight });
+                            }}
+                            onError={() => setImageError(true)}
+                            priority
+                        />
 
-                <div ref={overlayRef} className="absolute inset-0 pointer-events-none z-10" />
+                        <div ref={overlayRef} className="absolute inset-0 pointer-events-none z-10" />
+                    </>
+                )}
             </div>
             <div className="absolute top-4 right-4 z-10">
                 <button
