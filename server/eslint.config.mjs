@@ -3,41 +3,41 @@ import globals from "globals";
 import pluginReact from "eslint-plugin-react";
 
 export default [
-    {
-        files: ["**/*.{js,mjs,cjs,jsx}"],
-        languageOptions: {
-            globals: {
-                ...globals.node,
-            },
-        },
-        rules: {
-            ...js.configs.recommended.rules,
-        },
+  {
+    files: ["**/*.{js,mjs,cjs,jsx}"],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
     },
-    {
-        files: ["**/*.js"],
-        languageOptions: {
-            sourceType: "commonjs",
-        },
+    rules: {
+      ...js.configs.recommended.rules,
     },
-    // Jest configuration for test files
-    {
-        files: ["**/*.test.js", "**/__tests__/**/*.js"],
-        languageOptions: {
-            globals: {
-                ...globals.node,
-                ...globals.jest,
-            },
-        },
+  },
+  {
+    files: ["**/*.js"],
+    languageOptions: {
+      sourceType: "commonjs",
     },
-    pluginReact.configs.flat.recommended,
-    {
-        ignores: [
-            "prisma/**",
-            "*.prisma",
-            "node_modules/**",
-            "dist/**",
-            "generated/**",
-        ],
+  },
+  // Jest configuration for test files
+  {
+    files: ["**/*.test.js", "**/__tests__/**/*.js"],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+        ...globals.jest,
+      },
     },
+  },
+  pluginReact.configs.flat.recommended,
+  {
+    ignores: [
+      "prisma/**",
+      "*.prisma",
+      "node_modules/**",
+      "dist/**",
+      "generated/**",
+    ],
+  },
 ];

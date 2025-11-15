@@ -85,15 +85,11 @@ class UserService {
       updateData.passwordHash = await bcrypt.hash(data.password, 12);
     }
 
-    return await userRepository.update(
-      id,
-      updateData,
-      {
-        id: true,
-        email: true,
-        createdAt: true,
-      },
-    );
+    return await userRepository.update(id, updateData, {
+      id: true,
+      email: true,
+      createdAt: true,
+    });
   }
 
   /**

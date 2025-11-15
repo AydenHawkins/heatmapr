@@ -30,8 +30,8 @@ router.delete("/:id", floorPlanController.deleteFloorPlan);
 
 // PUT /api/floorplan/endpoint/:endpointId/position - Set endpoint position
 router.put(
-    "/endpoint/:endpointId/position",
-    floorPlanController.setEndpointPosition
+  "/endpoint/:endpointId/position",
+  floorPlanController.setEndpointPosition,
 );
 
 module.exports = router;
