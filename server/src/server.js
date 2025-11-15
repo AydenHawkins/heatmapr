@@ -7,13 +7,13 @@ const EndpointValidator = require("./workers/endpointValidator");
 const PositionCalculator = require("./workers/positionCalculator");
 
 // Route imports
-const scanRouter = require("./routes/scan");
-const endpointRouter = require("./routes/endpoint");
-const userRouter = require("./routes/user");
-const loginRouter = require("./routes/login");
-const heartbeatRouter = require("./routes/heartbeat");
-const positionRouter = require("./routes/position");
-const floorPlanRouter = require("./routes/floorplan");
+const scanRouter = require("./modules/scan/scan.routes");
+const endpointRouter = require("./modules/endpoint/endpoint.routes");
+const userRouter = require("./modules/user/user.routes");
+const loginRouter = require("./modules/auth/auth.routes");
+const heartbeatRouter = require("./modules/heartbeat/heartbeat.routes");
+const positionRouter = require("./modules/position/position.routes");
+const floorPlanRouter = require("./modules/floorplan/floorplan.routes");
 
 const app = express();
 

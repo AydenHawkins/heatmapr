@@ -1,4 +1,4 @@
-const positionService = require("../services/positionService");
+const positionService = require("./position.service");
 
 /**
  * Controller for handling position-related HTTP requests

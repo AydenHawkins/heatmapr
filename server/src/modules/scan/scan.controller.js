@@ -1,4 +1,4 @@
-const scanService = require("../services/scanService");
+const scanService = require("./scan.service");
 
 /**
  * Controller for handling scan-related HTTP requests

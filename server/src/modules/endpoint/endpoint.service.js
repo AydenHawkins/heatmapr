@@ -1,5 +1,5 @@
-const prisma = require("../db");
-const generateApiKey = require("../utils/generateApiKey");
+const endpointRepository = require("./endpoint.repository");
+const generateApiKey = require("../../utils/generateApiKey");
 
 /**
  * Service for managing endpoint business logic
@@ -10,7 +10,7 @@ class EndpointService {
      * Get all endpoints
      */
     async getAllEndpoints() {
-        return await prisma.endpoint.findMany();
+        return await endpointRepository.findAll();
     }
 
     /**
@@ -19,9 +19,7 @@ class EndpointService {
      * @returns {Promise<Object|null>} Endpoint or null if not found
      */
     async getEndpointById(id) {
-        return await prisma.endpoint.findUnique({
-            where: { id },
-        });
+        return await endpointRepository.findById(id);
     }
 
     /**
@@ -43,15 +41,10 @@ class EndpointService {
         };
 
         if (id) {
-            return await prisma.endpoint.findUnique({
-                where: { id },
-                select: selectFields,
-            });
+            return await endpointRepository.findStatusById(id, selectFields);
         }
 
-        return await prisma.endpoint.findMany({
-            select: selectFields,
-        });
+        return await endpointRepository.findAllStatus(selectFields);
     }
 
     /**
@@ -62,17 +55,15 @@ class EndpointService {
     async createEndpoint(data) {
         const apiKey = generateApiKey();
 
-        return await prisma.endpoint.create({
-            data: {
-                name: data.name,
-                x: data.x || null,
-                y: data.y || null,
-                z: data.z || 0.0,
-                lastSeen: data.lastSeen || null,
-                isOnline: data.isOnline !== undefined ? data.isOnline : false,
-                apiKey,
-                isActive: true,
-            },
+        return await endpointRepository.create({
+            name: data.name,
+            x: data.x || null,
+            y: data.y || null,
+            z: data.z || 0.0,
+            lastSeen: data.lastSeen || null,
+            isOnline: data.isOnline !== undefined ? data.isOnline : false,
+            apiKey,
+            isActive: true,
         });
     }
 
@@ -83,10 +74,7 @@ class EndpointService {
      * @returns {Promise<Object>} Updated endpoint
      */
     async updateEndpoint(id, data) {
-        return await prisma.endpoint.update({
-            where: { id },
-            data,
-        });
+        return await endpointRepository.update(id, data);
     }
 
     /**
@@ -95,9 +83,7 @@ class EndpointService {
      * @returns {Promise<Object>} Deleted endpoint
      */
     async deleteEndpoint(id) {
-        return await prisma.endpoint.delete({
-            where: { id },
-        });
+        return await endpointRepository.delete(id);
     }
 
     /**
@@ -108,10 +94,7 @@ class EndpointService {
     async regenerateApiKey(id) {
         const newApiKey = generateApiKey();
 
-        return await prisma.endpoint.update({
-            where: { id },
-            data: { apiKey: newApiKey },
-        });
+        return await endpointRepository.update(id, { apiKey: newApiKey });
     }
 
     /**
@@ -120,9 +103,7 @@ class EndpointService {
      * @returns {Promise<boolean>} True if exists
      */
     async endpointExists(id) {
-        const count = await prisma.endpoint.count({
-            where: { id },
-        });
+        const count = await endpointRepository.count({ id });
         return count > 0;
     }
 
@@ -138,12 +119,9 @@ class EndpointService {
         distanceFromLeft,
         distanceFromTop
     ) {
-        return await prisma.endpoint.update({
-            where: { id },
-            data: {
-                x: distanceFromLeft,
-                y: distanceFromTop,
-            },
+        return await endpointRepository.update(id, {
+            x: distanceFromLeft,
+            y: distanceFromTop,
         });
     }
 }

@@ -1,5 +1,5 @@
-const userService = require("../services/userService");
-const { validateEmail, validatePassword } = require("../utils/validate");
+const userService = require("./user.service");
+const { validateEmail, validatePassword } = require("../../utils/validate");
 
 /**
  * Controller for handling user-related HTTP requests

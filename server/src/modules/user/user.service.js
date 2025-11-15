@@ -1,4 +1,4 @@
-const prisma = require("../db");
+const userRepository = require("./user.repository");
 const bcrypt = require("bcryptjs");
 
 /**
@@ -21,12 +21,10 @@ class UserService {
    * @returns {Promise<Array>} List of users
    */
   async getAllUsers() {
-    return await prisma.user.findMany({
-      select: {
-        id: true,
-        email: true,
-        createdAt: true,
-      },
+    return await userRepository.findAll({
+      id: true,
+      email: true,
+      createdAt: true,
     });
   }
 
@@ -36,13 +34,10 @@ class UserService {
    * @returns {Promise<Object|null>} User or null if not found
    */
   async getUserById(id) {
-    return await prisma.user.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        email: true,
-        createdAt: true,
-      },
+    return await userRepository.findById(id, {
+      id: true,
+      email: true,
+      createdAt: true,
     });
   }
 
@@ -56,17 +51,17 @@ class UserService {
     const normalizedEmail = this._normalizeEmail(email);
     const passwordHash = await bcrypt.hash(password, 12);
 
-    const user = await prisma.user.create({
-      data: {
+    const user = await userRepository.create(
+      {
         email: normalizedEmail,
         passwordHash,
       },
-      select: {
+      {
         id: true,
         email: true,
         createdAt: true,
       },
-    });
+    );
 
     return user;
   }
@@ -90,15 +85,15 @@ class UserService {
       updateData.passwordHash = await bcrypt.hash(data.password, 12);
     }
 
-    return await prisma.user.update({
-      where: { id },
-      data: updateData,
-      select: {
+    return await userRepository.update(
+      id,
+      updateData,
+      {
         id: true,
         email: true,
         createdAt: true,
       },
-    });
+    );
   }
 
   /**
@@ -107,9 +102,7 @@ class UserService {
    * @returns {Promise<Object>} Deleted user
    */
   async deleteUser(id) {
-    return await prisma.user.delete({
-      where: { id },
-    });
+    return await userRepository.delete(id);
   }
 
   /**
@@ -119,9 +112,7 @@ class UserService {
    */
   async userExistsByEmail(email) {
     const normalizedEmail = this._normalizeEmail(email);
-    const count = await prisma.user.count({
-      where: { email: normalizedEmail },
-    });
+    const count = await userRepository.count({ email: normalizedEmail });
     return count > 0;
   }
 
@@ -131,9 +122,7 @@ class UserService {
    * @returns {Promise<boolean>} True if user exists
    */
   async userExistsById(id) {
-    const count = await prisma.user.count({
-      where: { id },
-    });
+    const count = await userRepository.count({ id });
     return count > 0;
   }
 }

@@ -1,4 +1,4 @@
-const prisma = require("../db");
+const positionRepository = require("./position.repository");
 
 /**
  * Service for querying device positions
@@ -15,7 +15,7 @@ class PositionService {
     const cutoffTime = new Date(Date.now() - withinSeconds * 1000);
 
     // Get all unique MAC addresses with recent positions
-    const devices = await prisma.devicePosition.findMany({
+    const devices = await positionRepository.findMany({
       where: {
         timestamp: { gte: cutoffTime },
       },
@@ -29,7 +29,7 @@ class PositionService {
     const positions = [];
 
     for (const device of devices) {
-      const position = await prisma.devicePosition.findFirst({
+      const position = await positionRepository.findFirst({
         where: {
           mac: device.mac,
           timestamp: { gte: cutoffTime },
@@ -62,7 +62,7 @@ class PositionService {
    * @returns {Promise<Array>} Array of positions ordered by timestamp (newest first)
    */
   async getPositionHistory(mac, limit = 100) {
-    const positions = await prisma.devicePosition.findMany({
+    const positions = await positionRepository.findMany({
       where: {
         mac: mac.toLowerCase(),
       },
@@ -98,7 +98,7 @@ class PositionService {
       where.mac = mac.toLowerCase();
     }
 
-    const positions = await prisma.devicePosition.findMany({
+    const positions = await positionRepository.findMany({
       where,
       orderBy: {
         timestamp: "desc",
@@ -150,10 +150,8 @@ class PositionService {
   async deleteOldPositions(olderThanHours = 24) {
     const cutoffTime = new Date(Date.now() - olderThanHours * 60 * 60 * 1000);
 
-    const result = await prisma.devicePosition.deleteMany({
-      where: {
-        timestamp: { lt: cutoffTime },
-      },
+    const result = await positionRepository.deleteMany({
+      timestamp: { lt: cutoffTime },
     });
 
     return result.count;

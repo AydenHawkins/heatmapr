@@ -1,4 +1,4 @@
-const prisma = require("../db");
+const floorPlanRepository = require("./floorplan.repository");
 const fs = require("fs").promises;
 const path = require("path");
 const sharp = require("sharp");
@@ -18,24 +18,22 @@ class FloorPlanService {
         const imageUrl = `/uploads/floorplans/${filename}`;
         const imagePath = path.join(
             __dirname,
-            "../../public/uploads/floorplans",
+            "../../../public/uploads/floorplans",
             filename
         );
 
         // Get image dimensions using sharp
         const metadata = await sharp(imagePath).metadata();
 
-        const floorPlan = await prisma.floorPlan.create({
-            data: {
-                name,
-                imageUrl,
-                widthPixels: metadata.width,
-                heightPixels: metadata.height,
-                widthMeters: 0,
-                heightMeters: 0,
-                pixelsPerMeter: 0,
-                isActive: false,
-            },
+        const floorPlan = await floorPlanRepository.create({
+            name,
+            imageUrl,
+            widthPixels: metadata.width,
+            heightPixels: metadata.height,
+            widthMeters: 0,
+            heightMeters: 0,
+            pixelsPerMeter: 0,
+            isActive: false,
         });
 
         return floorPlan;
@@ -49,9 +47,7 @@ class FloorPlanService {
      * @returns {Promise<Object>} Updated floor plan
      */
     async setDimensions(id, widthMeters, heightMeters) {
-        const floorPlan = await prisma.floorPlan.findUnique({
-            where: { id },
-        });
+        const floorPlan = await floorPlanRepository.findById(id);
 
         if (!floorPlan) {
             throw new Error("Floor plan not found");
@@ -60,13 +56,10 @@ class FloorPlanService {
         // Calculate pixels per meter
         const pixelsPerMeter = floorPlan.widthPixels / widthMeters;
 
-        return await prisma.floorPlan.update({
-            where: { id },
-            data: {
-                widthMeters,
-                heightMeters,
-                pixelsPerMeter,
-            },
+        return await floorPlanRepository.update(id, {
+            widthMeters,
+            heightMeters,
+            pixelsPerMeter,
         });
     }
 
@@ -77,16 +70,13 @@ class FloorPlanService {
      */
     async activateFloorPlan(id) {
         // Deactivate all floor plans
-        await prisma.floorPlan.updateMany({
-            where: { isActive: true },
-            data: { isActive: false },
-        });
+        await floorPlanRepository.updateMany(
+            { isActive: true },
+            { isActive: false }
+        );
 
         // Activate the selected one
-        return await prisma.floorPlan.update({
-            where: { id },
-            data: { isActive: true },
-        });
+        return await floorPlanRepository.update(id, { isActive: true });
     }
 
     /**
@@ -94,9 +84,7 @@ class FloorPlanService {
      * @returns {Promise<Object|null>} Active floor plan or null
      */
     async getActiveFloorPlan() {
-        return await prisma.floorPlan.findFirst({
-            where: { isActive: true },
-        });
+        return await floorPlanRepository.findFirst({ isActive: true });
     }
 
     /**
@@ -104,7 +92,7 @@ class FloorPlanService {
      * @returns {Promise<Array>} List of floor plans
      */
     async getAllFloorPlans() {
-        return await prisma.floorPlan.findMany({
+        return await floorPlanRepository.findAll({
             orderBy: { createdAt: "desc" },
         });
     }
@@ -115,9 +103,7 @@ class FloorPlanService {
      * @returns {Promise<Object|null>} Floor plan or null
      */
     async getFloorPlanById(id) {
-        return await prisma.floorPlan.findUnique({
-            where: { id },
-        });
+        return await floorPlanRepository.findById(id);
     }
 
     /**
@@ -126,9 +112,7 @@ class FloorPlanService {
      * @returns {Promise<Object>} Deleted floor plan
      */
     async deleteFloorPlan(id) {
-        const floorPlan = await prisma.floorPlan.findUnique({
-            where: { id },
-        });
+        const floorPlan = await floorPlanRepository.findById(id);
 
         if (!floorPlan) {
             throw new Error("Floor plan not found");
@@ -137,7 +121,7 @@ class FloorPlanService {
         // Delete image file
         const imagePath = path.join(
             __dirname,
-            "../../public",
+            "../../../public",
             floorPlan.imageUrl
         );
         try {
@@ -148,9 +132,7 @@ class FloorPlanService {
         }
 
         // Delete from database
-        return await prisma.floorPlan.delete({
-            where: { id },
-        });
+        return await floorPlanRepository.delete(id);
     }
 
     /**

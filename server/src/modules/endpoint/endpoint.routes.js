@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
-const endpointController = require("../controllers/endpointController");
-const { tokenAuth } = require("../middleware/tokenAuth");
+const endpointController = require("./endpoint.controller");
+const { tokenAuth } = require("../../middleware/tokenAuth");
 
 // Public routes (read-only)
 router.get("/", endpointController.getAllEndpoints);

@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const positionController = require("../controllers/positionController");
+const positionController = require("./position.controller");
 
 // GET /api/positions/latest - Get latest position for each device
 router.get("/latest", positionController.getLatestPositions);

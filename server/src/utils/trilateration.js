@@ -4,7 +4,7 @@ const prisma = require("../db");
  * Service for calculating device positions using trilateration
  * Converts RSSI values to distances and calculates 2D positions
  */
-class TrilaterationService {
+class Trilateration {
     constructor() {
         // Calibration constants (can be adjusted based on environment)
         this.referenceRSSI = -40; // RSSI at 1 meter (dBm)
@@ -356,4 +356,4 @@ class TrilaterationService {
     }
 }
 
-module.exports = new TrilaterationService();
+module.exports = new Trilateration();

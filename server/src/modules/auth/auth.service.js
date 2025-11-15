@@ -1,6 +1,6 @@
-const prisma = require("../db");
+const authRepository = require("./auth.repository");
 const bcrypt = require("bcryptjs");
-const { signAccessToken } = require("../utils/jwt");
+const { signAccessToken } = require("../../utils/jwt");
 
 /**
  * Service for handling authentication logic
@@ -28,13 +28,10 @@ class AuthService {
     const normalizedEmail = this._normalizeEmail(email);
 
     // Find user by email
-    const user = await prisma.user.findUnique({
-      where: { email: normalizedEmail },
-      select: {
-        id: true,
-        email: true,
-        passwordHash: true,
-      },
+    const user = await authRepository.findUserByEmail(normalizedEmail, {
+      id: true,
+      email: true,
+      passwordHash: true,
     });
 
     if (!user) {
@@ -68,9 +65,7 @@ class AuthService {
    */
   async userExists(email) {
     const normalizedEmail = this._normalizeEmail(email);
-    const count = await prisma.user.count({
-      where: { email: normalizedEmail },
-    });
+    const count = await authRepository.countUsers({ email: normalizedEmail });
     return count > 0;
   }
 }

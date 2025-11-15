@@ -1,4 +1,4 @@
-const heartbeatService = require("../services/heartbeatService");
+const heartbeatService = require("./heartbeat.service");
 
 /**
  * Controller for handling heartbeat HTTP requests

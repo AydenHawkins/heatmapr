@@ -1,4 +1,4 @@
-const endpointService = require("../services/endpointService");
+const endpointService = require("./endpoint.service");
 
 /**
  * Controller for handling endpoint-related HTTP requests

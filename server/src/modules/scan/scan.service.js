@@ -1,5 +1,5 @@
-const prisma = require("../db");
-const trilaterationServiceService = require("./trilaterationService");
+const scanRepository = require("./scan.repository");
+const trilaterationService = require("../../utils/trilateration");
 
 /**
  * Service for handling scan data processing
@@ -22,33 +22,25 @@ class ScanService {
         }));
 
         // Create scan with readings in a transaction
-        const scan = await prisma.scan.create({
-            data: {
-                piTimestamp: new Date(piTimestamp),
-                endpoint: {
-                    connect: { id: endpointId },
-                },
-                readings: {
-                    create: parsedReadings,
-                },
+        const scan = await scanRepository.createScan({
+            piTimestamp: new Date(piTimestamp),
+            endpoint: {
+                connect: { id: endpointId },
             },
-            include: {
-                readings: true,
+            readings: {
+                create: parsedReadings,
             },
         });
 
         // Update endpoint status (lastScan and online status)
-        await prisma.endpoint.update({
-            where: { id: endpointId },
-            data: {
-                lastScan: new Date(),
-                lastSeen: new Date(),
-                isOnline: true,
-            },
+        await scanRepository.updateEndpoint(endpointId, {
+            lastScan: new Date(),
+            lastSeen: new Date(),
+            isOnline: true,
         });
 
         // TODO: Trigger position calculation here
-        await trilaterationServiceService.trilaterate(readings);
+        await trilaterationService.trilaterate(readings);
 
         return scan;
     }
@@ -60,14 +52,7 @@ class ScanService {
      * @returns {Promise<Array>} Array of scans
      */
     async getRecentScans(endpointId, limit = 10) {
-        return await prisma.scan.findMany({
-            where: { endpointId },
-            orderBy: { createdAt: "desc" },
-            take: limit,
-            include: {
-                readings: true,
-            },
-        });
+        return await scanRepository.findRecentScans(endpointId, limit);
     }
 
     /**
@@ -76,18 +61,7 @@ class ScanService {
      * @returns {Promise<Object|null>} Scan with readings or null
      */
     async getScanById(scanId) {
-        return await prisma.scan.findUnique({
-            where: { id: scanId },
-            include: {
-                readings: true,
-                endpoint: {
-                    select: {
-                        id: true,
-                        name: true,
-                    },
-                },
-            },
-        });
+        return await scanRepository.findScanById(scanId);
     }
 
     /**
@@ -97,24 +71,7 @@ class ScanService {
      * @returns {Promise<Array>} Array of scans
      */
     async getScansByTimeRange(startTime, endTime) {
-        return await prisma.scan.findMany({
-            where: {
-                createdAt: {
-                    gte: startTime,
-                    lte: endTime,
-                },
-            },
-            include: {
-                readings: true,
-                endpoint: {
-                    select: {
-                        id: true,
-                        name: true,
-                    },
-                },
-            },
-            orderBy: { createdAt: "desc" },
-        });
+        return await scanRepository.findScansByTimeRange(startTime, endTime);
     }
 }
 

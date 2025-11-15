@@ -1,4 +1,4 @@
-const prisma = require("../db");
+const heartbeatRepository = require("./heartbeat.repository");
 
 /**
  * Service for handling endpoint heartbeat logic
@@ -12,12 +12,9 @@ class HeartbeatService {
    * @returns {Promise<Object>} Updated endpoint
    */
   async processHeartbeat(endpointId) {
-    return await prisma.endpoint.update({
-      where: { id: endpointId },
-      data: {
-        lastSeen: new Date(),
-        isOnline: true,
-      },
+    return await heartbeatRepository.updateEndpointStatus(endpointId, {
+      lastSeen: new Date(),
+      isOnline: true,
     });
   }
 }
