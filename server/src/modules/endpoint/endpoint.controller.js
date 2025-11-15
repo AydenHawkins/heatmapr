@@ -81,6 +81,7 @@ class EndpointController {
   async createEndpoint(req, res) {
     try {
       const { name, x, y, z, lastSeen, isOnline } = req.body;
+      const userId = req.userId; // Set by tokenAuth middleware
 
       // Validation
       if (!name) {
@@ -99,6 +100,7 @@ class EndpointController {
       }
 
       const newEndpoint = await endpointService.createEndpoint({
+        userId,
         name,
         x: x !== undefined ? parseFloat(x) : null,
         y: y !== undefined ? parseFloat(y) : null,

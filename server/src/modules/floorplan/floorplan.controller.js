@@ -12,6 +12,7 @@ class FloorPlanController {
             }
 
             const { name } = req.body;
+            const userId = req.userId; // Set by tokenAuth middleware
 
             if (!name) {
                 return res
@@ -20,6 +21,7 @@ class FloorPlanController {
             }
 
             const floorPlan = await floorPlanService.createFloorPlan(
+                userId,
                 req.file.filename,
                 name
             );

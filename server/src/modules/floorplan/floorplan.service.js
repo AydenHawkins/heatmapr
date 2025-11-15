@@ -10,11 +10,12 @@ const sharp = require("sharp");
 class FloorPlanService {
     /**
      * Create a new floor plan with uploaded image
+     * @param {string} userId - User ID who is uploading the floor plan
      * @param {string} filename - Uploaded file name
      * @param {string} name - Floor plan name
      * @returns {Promise<Object>} Created floor plan
      */
-    async createFloorPlan(filename, name) {
+    async createFloorPlan(userId, filename, name) {
         const imageUrl = `/uploads/floorplans/${filename}`;
         const imagePath = path.join(
             __dirname,
@@ -26,6 +27,7 @@ class FloorPlanService {
         const metadata = await sharp(imagePath).metadata();
 
         const floorPlan = await floorPlanRepository.create({
+            userId,
             name,
             imageUrl,
             widthPixels: metadata.width,

@@ -49,13 +49,14 @@ class EndpointService {
 
     /**
      * Create a new endpoint with generated API key
-     * @param {Object} data - Endpoint data (name, x, y, z, lastSeen, isOnline)
+     * @param {Object} data - Endpoint data (userId, name, x, y, z, lastSeen, isOnline)
      * @returns {Promise<Object>} Created endpoint
      */
     async createEndpoint(data) {
         const apiKey = generateApiKey();
 
         return await endpointRepository.create({
+            userId: data.userId,
             name: data.name,
             x: data.x || null,
             y: data.y || null,
