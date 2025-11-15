@@ -1,4 +1,4 @@
-const floorPlanService = require("../services/floorplanService");
+const floorPlanService = require("../services/floorPlanService");
 const endpointService = require("../services/endpointService");
 
 class FloorPlanController {
