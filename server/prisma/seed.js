@@ -204,18 +204,22 @@ async function main() {
             const fileContent = await fs.readFile(filePath, "utf-8");
             const scanData = JSON.parse(fileContent);
 
+            // Use current time for scans so trilateration works
+            // (trilateration only looks at readings within last 30 seconds)
+            const scanTime = new Date();
+            const baseTime = scanTime.getTime();
+
             // Create scan with readings
             const scan = await prisma.scan.create({
                 data: {
-                    piTimestamp: new Date(scanData.timestamp),
+                    piTimestamp: scanTime,
                     endpointId: endpoint.id,
                     readings: {
-                        create: scanData.readings.map((reading) => ({
+                        create: scanData.readings.map((reading, index) => ({
                             mac: reading.mac.toLowerCase(),
                             rssi: parseInt(reading.rssi),
-                            localTime: new Date(
-                                `${scanData.timestamp}T${reading.localTime}`
-                            ),
+                            // Space readings out by 100ms to maintain order
+                            localTime: new Date(baseTime + index * 100),
                         })),
                     },
                 },
