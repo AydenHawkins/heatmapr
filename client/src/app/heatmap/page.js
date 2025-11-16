@@ -5,24 +5,86 @@ import Image from "next/image";
 import Cookies from "js-cookie";
 import h337 from "heatmap.js";
 import { useRouter } from "next/navigation";
+import FloorplanViewer from "../components/FloorplanViewer";
 import "../server";
 
-export default function Home() {
+export default function HomePage() {
     const [hasIdCookie, setHasIdCookie] = useState(undefined);
     const wrapperRef = useRef(null);
     const overlayRef = useRef(null);
     const [naturalSize, setNaturalSize] = useState(null);
-    const [imagePath, setImagePath] = useState("");
     const [imageError, setImageError] = useState(false);
     const router = useRouter();
+    const [activeFloorplan, setActiveFloorplan] = useState(null);
+    const [isLoadingFloorplan, setIsLoadingFloorplan] = useState(true);
+    const [floorplanFetchError, setFloorplanFetchError] = useState(null);
+    const token = Cookies.get("ID");
+    useEffect(() => {
+        if (!token) {
+            router.replace("/login");
+        }
+    }, [router]);
+
+    const imagePath =
+        activeFloorplan && activeFloorplan.imageUrl
+            ? `http://server:4000${activeFloorplan.imageUrl}`
+            : null;
+
+    async function loadActiveFloorplan() {
+        console.log("Fetching active floorplan...");
+        try {
+            setIsLoadingFloorplan(true);
+            setFloorplanFetchError(null);
+            const res = await fetch("http://localhost:4000/api/floorplan/active", {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+
+            console.log("Active floorplan response status:", res.status);
+
+            if (res.status === 404) {
+                // No active floorplan configured
+                console.log("No active floorplan found (404).");
+                setActiveFloorplan(null);
+                setIsLoadingFloorplan(false);
+                return;
+            }
+
+            if (!res.ok) {
+                throw new Error("Failed to fetch active floorplan");
+            }
+
+            const data = await res.json();
+            console.log("Active floorplan JSON:", data);
+            setActiveFloorplan(data);
+        } catch (err) {
+            console.error("Error loading active floorplan:", err);
+            setFloorplanFetchError("Could not load active floorplan.");
+            setActiveFloorplan(null);
+        } finally {
+            setIsLoadingFloorplan(false);
+        }
+    }
 
     useEffect(() => {
-            const token = Cookies.get("ID");
-            if (!token) {
-                router.replace("/login");
-            }
-        }, [router]);
+        loadActiveFloorplan();
+    }, []);
 
+    function handleRetryFloorplanImage() {
+        setImageError(false);
+    }
+
+    function handleRefreshFloorplan() {
+        loadActiveFloorplan();
+    }
+
+    const aspectRatio =
+        activeFloorplan && activeFloorplan.widthPixels && activeFloorplan.heightPixels
+            ? `${activeFloorplan.widthPixels} / ${activeFloorplan.heightPixels}`
+            : "16 / 9";
 
     const renderHeatmap = useCallback(async () => {
         const overlay = overlayRef.current;
@@ -30,7 +92,7 @@ export default function Home() {
         if (!overlay || !wrapper || !naturalSize) return;
 
         const points = await fetchHeatmapData()
-        
+
         const normalizedPoints = points.map(p => ({
             x: p.x,
             y: p.y,
@@ -100,19 +162,6 @@ export default function Home() {
     }, []);
 
     useEffect(() => {
-        const fetchCurFloorplan = async () => {
-            try {
-                const path = await fetchActiveFloorplan();
-                setImagePath(path);
-            }catch (err) {
-                console.error("Error fetching active floorplan:", err);
-                setImageError(true);
-            }
-        };
-        fetchCurFloorplan();
-    }, []);
-
-    useEffect(() => {
         renderHeatmap();
         let t = null;
         const onResize = () => {
@@ -126,71 +175,86 @@ export default function Home() {
         };
     }, [renderHeatmap]);
 
-    const handleRetryFloorplan = async () => {
-        setImageError(false);
-        setNaturalSize(null);
-        try {
-            const path = await fetchActiveFloorplan();
-            setImagePath(path);
-        } catch (err) {
-            console.error("Retry fetch active floorplan failed:", err);
-            setImageError(true);
-        }
-    };
-
-    const goToSettings = () => {
-        router.push("/settings");
-    };
-
     return (
-        <main className="fixed inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-900">
-            <div ref={wrapperRef} className="relative w-[95vw] h-[95vh]">
-                {imageError ? (
-                    <div className="flex flex-col items-center justify-center w-full h-full bg-white/80 dark:bg-black/60 rounded-lg p-6">
-                        <h2 className="text-xl font-semibold mb-2 text-red-700 dark:text-red-400">Failed to load floorplan</h2>
-                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-4 text-center">The floorplan image could not be loaded. Check your network.</p>
-                        <div className="flex gap-2">
-                            <button
-                                onClick={handleRetryFloorplan}
-                                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded"
-                            >
-                                Retry
-                            </button>
-                            <button
-                                onClick={() => setImageError(false)}
-                                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded"
-                            >
-                                Dismiss
-                            </button>
-                        </div>
-                    </div>
-                ) : (
-                    <>
-                        <Image
-                            key={imagePath}
-                            src={imagePath}
-                            alt="Floorplan"
-                            fill
-                            style={{ objectFit: "contain" }}
-                            onLoadingComplete={(result) => {
-                                setImageError(false);
-                                setNaturalSize({ width: result.naturalWidth, height: result.naturalHeight });
-                            }}
-                            onError={() => setImageError(true)}
-                            priority
-                        />
+        <main className="min-h-screen bg-gray-100 p-6">
+            <div className="grid grid-cols-4 gap-6 h-full">
+                <section className="col-span-1 bg-white rounded-lg shadow p-4 flex flex-col justify-evenly">
+                    <button
+                        type="button"
+                        className="w-full py-3 rounded-md bg-gray-500 text-white hover:bg-gray-700 transition"
+                    >
+                        Create Endpoint
+                    </button>
+                    <button
+                        type="button"
+                        className="w-full py-3 rounded-md bg-gray-500 text-white hover:bg-gray-700 transition"
+                    >
+                        Set Endpoints
+                    </button>
+                    <button
+                        type="button"
+                        className="w-full py-3 rounded-md bg-gray-500 text-white hover:bg-gray-700 transition"
+                    >
+                        Upload Floorplan
+                    </button>
+                    <button
+                        type="button"
+                        className="w-full py-3 rounded-md bg-gray-500 text-white hover:bg-gray-700 transition"
+                    >
+                        Set Floorplan
+                    </button>
+                </section>
 
-                        <div ref={overlayRef} className="absolute inset-0 pointer-events-none z-10" />
-                    </>
-                )}
-            </div>
-            <div className="absolute top-4 right-4 z-10">
-                <button
-                    onClick={goToSettings}
-                    className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-lg shadow"
-                >
-                    Settings
-                </button>
+                {/* Right: Floorplan area (3/4 width) */}
+                <section className="col-span-3 bg-white rounded-lg shadow p-4">
+                    {/* Outer container for aspect-ratio-correct viewer */}
+                    <div
+                        className="w-full h-[70vh] flex items-center justify-center"
+                    >
+                        {isLoadingFloorplan ? (
+                            <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-lg">
+                                <p className="text-gray-600 text-lg">
+                                    Loading active floorplan...
+                                </p>
+                            </div>
+                        ) : floorplanFetchError ? (
+                            <div className="w-full h-full flex flex-col items-center justify-center bg-red-50 border border-red-200 rounded-lg p-4">
+                                <p className="text-red-700 mb-3">
+                                    {floorplanFetchError}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={handleRefreshFloorplan}
+                                    className="px-4 py-2 rounded-md bg-red-600 text-white hover:bg-red-700 transition"
+                                >
+                                    Try Again
+                                </button>
+                            </div>
+                        ) : !activeFloorplan ? (
+                            <div className="w-full h-full flex flex-col items-center justify-center bg-gray-200 border-2 border-dashed border-gray-400 rounded-lg">
+                                <p className="text-gray-700 text-lg mb-4">
+                                    No active floorplan.
+                                </p>
+                            </div>
+                        ) : (
+                            // When we have an active floorplan, use the server-provided aspect ratio
+                            <div
+                                className="w-full max-w-5xl mx-auto bg-gray-50 rounded-lg overflow-hidden"
+                                style={{ aspectRatio }}
+                            >
+                                <FloorplanViewer
+                                    imagePath={imagePath}
+                                    imageError={imageError}
+                                    setImageError={setImageError}
+                                    setNaturalSize={setNaturalSize}
+                                    onRetry={handleRetryFloorplanImage}
+                                    wrapperRef={wrapperRef}
+                                    overlayRef={overlayRef}
+                                />
+                            </div>
+                        )}
+                    </div>
+                </section>
             </div>
         </main>
     );

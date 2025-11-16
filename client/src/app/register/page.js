@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function RegisterPage() {
 	const [email, setEmail] = useState("");
@@ -8,6 +9,7 @@ export default function RegisterPage() {
 	const [confirmPassword, setConfirmPassword] = useState("");
 	const [error, setError] = useState("");
 	const [success, setSuccess] = useState("");
+	const router = useRouter();
 
 	async function handleSubmit(e) {
 		e.preventDefault();
@@ -30,7 +32,10 @@ export default function RegisterPage() {
 			console.log(response.status);
 
 			if (response.status === 201) {
-				setSuccess("Registration successful. You can now log in");
+				setSuccess("Registration successful. Redirecting to login...");
+				setTimeout(() => {
+					router.push("/login");
+				}, 1000);
 			} else if (response.status === 409) {
 				setError(data.error || "User already exists.");
 			} else if (response.status === 400) {
