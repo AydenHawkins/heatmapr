@@ -6,7 +6,7 @@ import Cookies from "js-cookie";
 import h337 from "heatmap.js";
 import { useRouter } from "next/navigation";
 import FloorplanViewer from "../components/FloorplanViewer";
-import "../server";
+import fetchHeatmapData from "../components/server.js";
 
 export default function HomePage() {
     const [hasIdCookie, setHasIdCookie] = useState(undefined);
@@ -23,7 +23,7 @@ export default function HomePage() {
         if (!token) {
             router.replace("/login");
         }
-    }, [router]);
+    }, [router, token]);
 
     const imagePath =
         activeFloorplan && activeFloorplan.imageUrl
@@ -71,7 +71,7 @@ export default function HomePage() {
 
     useEffect(() => {
         loadActiveFloorplan();
-    }, []);
+    });
 
     function handleRetryFloorplanImage() {
         setImageError(false);
@@ -91,7 +91,7 @@ export default function HomePage() {
         const wrapper = wrapperRef.current;
         if (!overlay || !wrapper || !naturalSize) return;
 
-        const points = await fetchHeatmapData()
+        const points = await fetchHeatmapData(token);
 
         const normalizedPoints = points.map(p => ({
             x: p.x,
@@ -155,7 +155,7 @@ export default function HomePage() {
             console.error("heatmap.setData error", { err, imageW, imageH, data });
             setTimeout(() => renderHeatmap(), 50);
         }
-    }, [naturalSize]);
+    }, [naturalSize, token]);
 
     useEffect(() => {
         setHasIdCookie(Boolean(Cookies.get("ID")));
