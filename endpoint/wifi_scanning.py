@@ -45,6 +45,17 @@ def set_to_monitor(interface="wlan1"):
     subprocess.run(["sudo", "iw", interface, "set", "monitor", "control"], check=False)
     subprocess.run(["sudo", "ip", "link", "set", interface, "up"], check=False)
 
+def set_channel(interface="wlan1"):
+    """Sets the interface to a hardcoded channel
+    
+    Args:
+        interface (str, optional): the interface on which to switch channels
+        
+    Returns:
+        None
+    
+    """
+    subprocess.run(["sudo", "iw", "dev", interface, "set", "channel", "149"], check=False)
 
 def is_in_monitor_mode(interface="wlan1"):
     """Checks if the interface is in monitor mode
@@ -90,7 +101,9 @@ def run_tcpdump(interface="wlan1", output_file=None):
         "-n",
         "-v",
         "-e",
-        "wlan type mgt subtype probe-req",
+        "ether",
+        "host",
+        "16:94:6c:5c:60:64",
     ]
 
     with subprocess.Popen(
@@ -197,6 +210,7 @@ if __name__ == "__main__":
             print("Now in monitor mode")
         else:
             print("The dongle was already in monitor mode")
+        set_channel()
         print("Running tcpdump. Use Control+C to exit.")
         run_tcpdump(output_file=TEMP_FILENAME)
     else:
