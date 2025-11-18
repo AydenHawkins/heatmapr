@@ -8,13 +8,13 @@ const EndpointValidator = require("./workers/endpointValidator");
 const PositionCalculator = require("./workers/positionCalculator");
 
 // Route imports
-const scanRouter = require("./routes/scan");
-const endpointRouter = require("./routes/endpoint");
-const userRouter = require("./routes/user");
-const loginRouter = require("./routes/login");
-const heartbeatRouter = require("./routes/heartbeat");
-const positionRouter = require("./routes/position");
-const floorPlanRouter = require("./routes/floorplan");
+const scanRouter = require("./modules/scan/scan.routes");
+const endpointRouter = require("./modules/endpoint/endpoint.routes");
+const userRouter = require("./modules/user/user.routes");
+const loginRouter = require("./modules/auth/auth.routes");
+const heartbeatRouter = require("./modules/heartbeat/heartbeat.routes");
+const positionRouter = require("./modules/position/position.routes");
+const floorPlanRouter = require("./modules/floorplan/floorplan.routes");
 
 const app = express();
 
@@ -31,13 +31,13 @@ app.use("/api/heartbeat", heartbeatRouter);
 app.use("/api/positions", positionRouter);
 app.use("/api/floorplan", floorPlanRouter);
 app.use(
-    "/uploads",
-    express.static(path.join(__dirname, "..", "public", "uploads"))
+  "/uploads",
+  express.static(path.join(__dirname, "..", "public", "uploads")),
 );
 
 // Health check endpoint
 app.get("/health", (req, res) => {
-    res.json({ status: "ok", timestamp: new Date().toISOString() });
+  res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
 // Start endpoint validator service
@@ -50,17 +50,17 @@ positionCalculator.start();
 
 // Graceful shutdown handler
 const gracefulShutdown = async (signal) => {
-    console.log(`${signal} received, shutting down gracefully...`);
+  console.log(`${signal} received, shutting down gracefully...`);
 
-    // Stop workers
-    validator.stop();
-    positionCalculator.stop();
+  // Stop workers
+  validator.stop();
+  positionCalculator.stop();
 
-    // Close Prisma connection
-    await prisma.$disconnect();
-    console.log("Database connections closed");
+  // Close Prisma connection
+  await prisma.$disconnect();
+  console.log("Database connections closed");
 
-    process.exit(0);
+  process.exit(0);
 };
 
 process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
@@ -69,6 +69,6 @@ process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 // Start server
 const PORT = process.env.PORT || 5001;
 app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
-    console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
 });

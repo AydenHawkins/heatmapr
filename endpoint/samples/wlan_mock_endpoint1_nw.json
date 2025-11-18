@@ -1,0 +1,30 @@
+{
+    "timestamp": "2025-11-15",
+    "readings": [
+        {
+            "mac": "aa:bb:cc:dd:ee:01",
+            "rssi": "-62",
+            "localTime": "10:00:00.123456"
+        },
+        {
+            "mac": "aa:bb:cc:dd:ee:02",
+            "rssi": "-50",
+            "localTime": "10:00:00.234567"
+        },
+        {
+            "mac": "aa:bb:cc:dd:ee:03",
+            "rssi": "-68",
+            "localTime": "10:00:00.345678"
+        },
+        {
+            "mac": "ff:ff:ff:ff:ff:01",
+            "rssi": "-75",
+            "localTime": "10:00:00.456789"
+        },
+        {
+            "mac": "ff:ff:ff:ff:ff:02",
+            "rssi": "-82",
+            "localTime": "10:00:00.567890"
+        }
+    ]
+}

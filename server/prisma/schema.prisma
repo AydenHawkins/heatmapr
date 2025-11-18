@@ -6,7 +6,6 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/prisma"
 }
 
 datasource db {
@@ -15,65 +14,74 @@ datasource db {
 }
 
 model Endpoint {
-  id        Int       @id @default(autoincrement())
-  name      String    @unique
-  apiKey    String    @unique
-  isActive  Boolean   @default(true)
-  
-  // Physical coordinates in meters
-  x         Float?
-  y         Float?
-  z         Float?    @default(0.0)
-  
-  // Status tracking
-  lastSeen  DateTime?
-  lastScan  DateTime?
-  isOnline  Boolean    @default(false)
-  
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id       Int     @id @default(autoincrement())
+  name     String  @unique
+  apiKey   String  @unique
+  isActive Boolean @default(true)
 
-  scans Scan[]
-  
+  // Physical coordinates in meters
+  x Float?
+  y Float?
+  z Float? @default(0.0)
+
+  // Status tracking
+  lastSeen DateTime?
+  lastScan DateTime?
+  isOnline Boolean   @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scans  Scan[]
+
   @@index([isActive, isOnline])
+  @@index([userId])
 }
 
 model Scan {
   id          Int      @id @default(autoincrement())
-  piTimestamp DateTime 
+  piTimestamp DateTime
   createdAt   DateTime @default(now())
 
   endpointId Int
   endpoint   Endpoint  @relation(fields: [endpointId], references: [id], onDelete: Cascade)
   readings   Reading[]
-  
+
   @@index([endpointId, createdAt])
 }
 
 model Reading {
   id        Int      @id @default(autoincrement())
-  mac       String  
-  rssi      Int      
-  localTime DateTime 
-  
+  mac       String
+  rssi      Int
+  localTime DateTime
+
   scanId Int
   scan   Scan @relation(fields: [scanId], references: [id], onDelete: Cascade)
-  
+
   @@index([mac, localTime])
   @@index([scanId])
 }
 
 model DevicePosition {
-  id           Int      @id @default(autoincrement())
-  mac          String   
-  x            Float    
-  y            Float    
-  timestamp    DateTime @default(now())
-  
-  endpointIds  Int[]  
-  
+  id        Int      @id @default(autoincrement())
+  mac       String
+  x         Float
+  y         Float
+  timestamp DateTime @default(now())
+
+  endpointIds Int[]
+
+  // Relations
+  floorPlanId Int?
+  floorPlan   FloorPlan? @relation(fields: [floorPlanId], references: [id], onDelete: SetNull)
+
   @@index([mac, timestamp(sort: Desc)])
   @@index([timestamp])
+  @@index([floorPlanId])
 }
 
 model User {
@@ -82,12 +90,16 @@ model User {
   passwordHash String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  // Relations
+  endpoints  Endpoint[]
+  floorPlans FloorPlan[]
 }
 
 model FloorPlan {
-  id        Int      @id @default(autoincrement())
-  name      String
-  imageUrl  String
+  id       Int    @id @default(autoincrement())
+  name     String
+  imageUrl String
 
   heightMeters Float
   widthMeters  Float
@@ -97,9 +109,15 @@ model FloorPlan {
 
   pixelsPerMeter Float
 
-  isActive      Boolean  @default(false)
+  isActive  Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Relations
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  devicePositions DevicePosition[]
+
   @@index([isActive])
+  @@index([userId])
 }
