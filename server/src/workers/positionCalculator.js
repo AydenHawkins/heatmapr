@@ -1,4 +1,4 @@
-const positioningService = require("../services/trilaterationService");
+const positioningService = require("../utils/trilateration");
 
 /**
  * Worker that periodically calculates positions for all detected devices
