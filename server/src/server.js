@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 const prisma = require("./db");
 const EndpointValidator = require("./workers/endpointValidator");
 const PositionCalculator = require("./workers/positionCalculator");
@@ -20,6 +21,9 @@ const app = express();
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Serve uploaded floorplan images
+app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
 
 // API Routes
 app.use("/api/scans", scanRouter);
