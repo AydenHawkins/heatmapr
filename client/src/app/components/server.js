@@ -1,5 +1,5 @@
 export async function fetchHeatmapData(token) {
-    const response = await fetch("http://localhost:4000/api/heatmap", {
+    const response = await fetch("http://localhost:4000/api//positions/heatmap", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -53,20 +53,26 @@ export async function setEndpoints(token, endpoint) {
     }
 }
 
+
 export async function uploadFloorplan(token, floorplanData) {
     const response = await fetch("http://localhost:4000/api/floorplan", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
         },
         body: floorplanData,
     });
 
     if (!response.ok) {
-        throw new Error(`Upload Floorplan API error: ${response.status} ${response.statusText}`);
+        const text = await response.text().catch(() => "");
+        throw new Error(
+            `Upload Floorplan API error: ${response.status} ${response.statusText} ${text}`
+        );
     }
+
+    return await response.json();
 }
+
 
 export async function getFloorplans(token) {
     const response = await fetch("http://localhost:4000/api/floorplan", {
@@ -85,15 +91,17 @@ export async function getFloorplans(token) {
     return floorplans;
 }
 
-export async function setActiveFloorplan(token, floorplanId) {
-    const response = await fetch(`http://localhost:4000/api/floorplan/${floorplanId}/activate`, {
+export async function setActiveFloorplan(token) {
+    const response = await fetch(`http://localhost:4000/api/floorplan/activate`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
         }
     });
-
+    if (res.status === 404) {
+        return res.status;
+    }
     if (!response.ok) {
         throw new Error(`Set Active Floorplan API error: ${response.status} ${response.statusText}`);
     }

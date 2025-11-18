@@ -21,20 +21,6 @@ export default function FloorplanViewer({
                     <p className="text-sm text-gray-700 dark:text-gray-300 mb-4 text-center">
                         The floorplan image could not be loaded. Check your network.
                     </p>
-                    <div className="flex gap-2">
-                        <button
-                            onClick={onRetry}
-                            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded"
-                        >
-                            Retry
-                        </button>
-                        <button
-                            onClick={() => setImageError(false)}
-                            className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded"
-                        >
-                            Dismiss
-                        </button>
-                    </div>
                 </div>
             ) : (
                 <>
