@@ -31,8 +31,8 @@ app.use("/api/heartbeat", heartbeatRouter);
 app.use("/api/positions", positionRouter);
 app.use("/api/floorplan", floorPlanRouter);
 app.use(
-    "/uploads",
-    express.static(path.join(__dirname, "..", "public", "uploads"))
+  "/uploads",
+  express.static(path.join(__dirname, "..", "public", "uploads")),
 );
 
 // Health check endpoint
