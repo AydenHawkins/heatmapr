@@ -1,28 +1,35 @@
 "use client";
 
 import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import Image from "next/image";
 import Cookies from "js-cookie";
 import h337 from "heatmap.js";
 import { useRouter } from "next/navigation";
 import FloorplanViewer from "../components/FloorplanViewer";
-import "../server";
+import fetchHeatmapData from "../components/server.js";
 
 export default function HomePage() {
+    // AUTH / GLOBAL STATE
     const [hasIdCookie, setHasIdCookie] = useState(undefined);
+    const [token, setToken] = useState(null);
+    const router = useRouter();
+    // FLOORPLAN VIEWER REFS & IMAGE STATE
     const wrapperRef = useRef(null);
     const overlayRef = useRef(null);
     const [naturalSize, setNaturalSize] = useState(null);
     const [imageError, setImageError] = useState(false);
-    const router = useRouter();
+    // ACTIVE FLOORPLAN DATA & LOADING STATE
     const [activeFloorplan, setActiveFloorplan] = useState(null);
     const [isLoadingFloorplan, setIsLoadingFloorplan] = useState(true);
     const [floorplanFetchError, setFloorplanFetchError] = useState(null);
-    const token = Cookies.get("ID");
+
+    // Ensure we have the ID cookie and set token
     useEffect(() => {
-        if (!token) {
+        const t = Cookies.get("ID");
+        if (!t) {
             router.replace("/login");
+            return;
         }
+        setToken(t);
     }, [router]);
 
     const imagePath =
@@ -30,6 +37,8 @@ export default function HomePage() {
             ? `http://server:4000${activeFloorplan.imageUrl}`
             : null;
 
+    // FLOORPLAN FETCH LOGIC
+    // TODO: This whole block is a good candidate for a custom hook, e.g.
     async function loadActiveFloorplan() {
         console.log("Fetching active floorplan...");
         try {
@@ -70,13 +79,17 @@ export default function HomePage() {
     }
 
     useEffect(() => {
+        if (!token) return;
         loadActiveFloorplan();
-    }, []);
+    }, [token]);
 
+    // FLOORPLAN IMAGE HANDLERS
+    // Clear image error so the FloorplanViewer can attempt to reload the image.
     function handleRetryFloorplanImage() {
         setImageError(false);
     }
 
+    // Re-run the floorplan API fetch
     function handleRefreshFloorplan() {
         loadActiveFloorplan();
     }
@@ -85,13 +98,14 @@ export default function HomePage() {
         activeFloorplan && activeFloorplan.widthPixels && activeFloorplan.heightPixels
             ? `${activeFloorplan.widthPixels} / ${activeFloorplan.heightPixels}`
             : "16 / 9";
-
+    // HEATMAP RENDERING LOGIC
+    // TODO: Another good candidate for extraction: useHeatmapRenderer(overlayRef, wrapperRef, naturalSize)
     const renderHeatmap = useCallback(async () => {
         const overlay = overlayRef.current;
         const wrapper = wrapperRef.current;
         if (!overlay || !wrapper || !naturalSize) return;
 
-        const points = await fetchHeatmapData()
+        const points = await fetchHeatmapData(token);
 
         const normalizedPoints = points.map(p => ({
             x: p.x,
@@ -155,11 +169,7 @@ export default function HomePage() {
             console.error("heatmap.setData error", { err, imageW, imageH, data });
             setTimeout(() => renderHeatmap(), 50);
         }
-    }, [naturalSize]);
-
-    useEffect(() => {
-        setHasIdCookie(Boolean(Cookies.get("ID")));
-    }, []);
+    }, [naturalSize, token]);
 
     useEffect(() => {
         renderHeatmap();
@@ -193,6 +203,7 @@ export default function HomePage() {
                     </button>
                     <button
                         type="button"
+                        onClick={() => router.push("/floorplan/upload")}
                         className="w-full py-3 rounded-md bg-gray-500 text-white hover:bg-gray-700 transition"
                     >
                         Upload Floorplan
