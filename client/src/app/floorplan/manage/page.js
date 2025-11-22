@@ -9,7 +9,7 @@ import {
     activateFloorplan,
     updateFloorplanDimensions,
     deleteFloorplan,
-} from "../../components/tools";
+} from "../../utils/tools";
 import toast from "react-hot-toast";
 
 export default function ManageFloorplansPage() {
