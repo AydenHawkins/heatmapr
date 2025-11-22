@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
-import { uploadFloorplan } from "../../utils/tools.js";
+import { uploadFloorplan } from "@/lib/floorplanApi";
 
 
 export default function UploadFloorplanPage() {

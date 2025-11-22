@@ -7,6 +7,7 @@ Isolated fetch logic for active floorplan from components that use it.
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { fetchActiveFloorplan } from "@/lib/floorplanApi";
 
 export default function useActiveFloorplan(token) {
     const [activeFloorplan, setActiveFloorplan] = useState(null);
@@ -20,25 +21,8 @@ export default function useActiveFloorplan(token) {
         setError(null);
 
         try {
-            const res = await fetch("http://localhost:4000/api/floorplan/active", {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-            });
-
-            if (res.status === 404) {
-                setActiveFloorplan(null);
-                setIsLoading(false);
-                return;
-            }
-
-            if (!res.ok) {
-                throw new Error(`Failed to fetch active floorplan: ${res.status}`);
-            }
-
-            const data = await res.json();
+            const data = await fetchActiveFloorplan(token);
+            // null means 404 / no active floorplan
             setActiveFloorplan(data);
         } catch (err) {
             console.error("useActiveFloorplan error:", err);

@@ -60,7 +60,6 @@ class FloorPlanController {
     }
   }
 
-
   /**
    * PUT /api/floorplan/:id/dimensions - Set room dimensions
    */
@@ -84,9 +83,7 @@ class FloorPlanController {
         });
       }
 
-      const floorPlan = await floorPlanService.setDimensions(
-        Number(id), w, h
-      );
+      const floorPlan = await floorPlanService.setDimensions(Number(id), w, h);
 
       res.json(floorPlan);
     } catch (error) {

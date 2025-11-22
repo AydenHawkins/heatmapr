@@ -8,7 +8,7 @@ Isolated heatmap rendering logic from components that use it.
 
 import { useEffect, useCallback } from "react";
 import h337 from "heatmap.js";
-import fetchHeatmapData from "../utils/tools";
+import fetchHeatmapData from "@/lib/heatmapApi";
 
 export default function useHeatmapRenderer({
     wrapperRef,

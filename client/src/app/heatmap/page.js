@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState, useRef } from "react";
-import Cookies from "js-cookie";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-
-import useActiveFloorplan from "../hooks/useActiveFloorplan";
-import useHeatmapRenderer from "../hooks/useHeatmapRenderer";
-import FloorplanPanel from "../components/FloorplanPanel";
+import Cookies from "js-cookie";
+import useActiveFloorplan from "@/hooks/useActiveFloorplan";
+import useHeatmapRenderer from "@/hooks/useHeatmapRenderer";
+import FloorplanPanel from "@/app/components/floorplan/FloorplanPanel";
 
 export default function HeatmapPage() {
     const router = useRouter();

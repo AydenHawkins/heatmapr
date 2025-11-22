@@ -2,15 +2,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
+import Cookies from "js-cookie";
+import toast from "react-hot-toast";
 import {
     fetchFloorplans,
-    activateFloorplan,
+    activateFloorplanById,
     updateFloorplanDimensions,
     deleteFloorplan,
-} from "../../utils/tools";
-import toast from "react-hot-toast";
+} from "@/lib/floorplanApi";
+
 
 export default function ManageFloorplansPage() {
     const [floorplans, setFloorplans] = useState([]);
@@ -104,7 +105,7 @@ export default function ManageFloorplansPage() {
         try {
             setActiveRequestId(fp.id);
             setError(null);
-            const updated = await activateFloorplan(token, fp.id);
+            const updated = await activateFloorplanById(token, fp.id);
 
             // Update list so only this one is active
             setFloorplans((prev) =>

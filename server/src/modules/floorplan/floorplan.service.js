@@ -9,14 +9,14 @@ const sharp = require("sharp");
  */
 class FloorPlanService {
   /**
- * Create a new floor plan with uploaded image
- * @param {string} userId - User ID who is uploading the floor plan
- * @param {string} filename - Uploaded file name (from Multer)
- * @param {string} name - Floor plan name
- * @param {?number} widthMeters - Optional room width in meters
- * @param {?number} heightMeters - Optional room height in meters
- * @returns {Promise<Object>} Created floor plan
- */
+   * Create a new floor plan with uploaded image
+   * @param {string} userId - User ID who is uploading the floor plan
+   * @param {string} filename - Uploaded file name (from Multer)
+   * @param {string} name - Floor plan name
+   * @param {?number} widthMeters - Optional room width in meters
+   * @param {?number} heightMeters - Optional room height in meters
+   * @returns {Promise<Object>} Created floor plan
+   */
   async createFloorPlan(userId, filename, name, widthMeters, heightMeters) {
     const imageUrl = `/uploads/floorplans/${filename}`;
     const imagePath = path.join(
@@ -35,7 +35,12 @@ class FloorPlanService {
     const heightMetersValue = heightMeters ?? 0;
 
     let pixelsPerMeter = 0;
-    if (widthMetersValue > 0 && heightMetersValue > 0 && widthPixels && heightPixels) {
+    if (
+      widthMetersValue > 0 &&
+      heightMetersValue > 0 &&
+      widthPixels &&
+      heightPixels
+    ) {
       const ppmX = widthPixels / widthMetersValue;
       const ppmY = heightPixels / heightMetersValue;
       pixelsPerMeter = (ppmX + ppmY) / 2;
@@ -107,11 +112,11 @@ class FloorPlanService {
   }
 
   /**
-  * Higher-level workflow for upload:
-  * create a floor plan and optionally activate it.
-  *
-  * This is what the upload endpoint should call.
-  */
+   * Higher-level workflow for upload:
+   * create a floor plan and optionally activate it.
+   *
+   * This is what the upload endpoint should call.
+   */
   async createAndOptionallyActivateFP(
     userId,
     filename,
