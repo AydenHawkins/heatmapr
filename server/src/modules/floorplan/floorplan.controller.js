@@ -11,17 +11,46 @@ class FloorPlanController {
         return res.status(400).json({ error: "No file uploaded" });
       }
 
-      const { name } = req.body;
+      const { name, widthMeters, heightMeters, isActive } = req.body;
       const userId = req.userId; // Set by tokenAuth middleware
 
       if (!name) {
         return res.status(400).json({ error: "Floor plan name is required" });
       }
 
-      const floorPlan = await floorPlanService.createFloorPlan(
+      // Optional numeric dimensions
+      let widthMetersValue = null;
+      let heightMetersValue = null;
+
+      if (widthMeters !== undefined && widthMeters !== "") {
+        const parsed = parseFloat(widthMeters);
+        if (Number.isNaN(parsed) || parsed <= 0) {
+          return res.status(400).json({
+            error: "widthMeters must be a positive number if provided",
+          });
+        }
+        widthMetersValue = parsed;
+      }
+
+      if (heightMeters !== undefined && heightMeters !== "") {
+        const parsed = parseFloat(heightMeters);
+        if (Number.isNaN(parsed) || parsed <= 0) {
+          return res.status(400).json({
+            error: "heightMeters must be a positive number if provided",
+          });
+        }
+        heightMetersValue = parsed;
+      }
+
+      const shouldSetActive = isActive === "true" || isActive === true;
+
+      const floorPlan = await floorPlanService.createAndOptionallyActivateFP(
         userId,
         req.file.filename,
         name,
+        widthMetersValue,
+        heightMetersValue,
+        shouldSetActive,
       );
 
       res.status(201).json(floorPlan);
@@ -39,23 +68,22 @@ class FloorPlanController {
       const { id } = req.params;
       const { widthMeters, heightMeters } = req.body;
 
-      if (!widthMeters || !heightMeters) {
+      const w = Number(widthMeters);
+      const h = Number(heightMeters);
+
+      if (!Number.isFinite(w) || !Number.isFinite(h)) {
         return res.status(400).json({
-          error: "Width and height in meters are required",
+          error: "Width and height in meters must be numbers",
         });
       }
 
-      if (widthMeters <= 0 || heightMeters <= 0) {
+      if (w <= 0 || h <= 0) {
         return res.status(400).json({
           error: "Dimensions must be positive numbers",
         });
       }
 
-      const floorPlan = await floorPlanService.setDimensions(
-        parseInt(id),
-        parseFloat(widthMeters),
-        parseFloat(heightMeters),
-      );
+      const floorPlan = await floorPlanService.setDimensions(Number(id), w, h);
 
       res.json(floorPlan);
     } catch (error) {
