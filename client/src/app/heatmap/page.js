@@ -18,11 +18,6 @@ export default function HeatmapPage() {
         }
     }, [router, token]);
 
-    if (!token) {
-        // Don’t render app UI for unauthenticated users
-        return null;
-    }
-
     const { activeFloorplan, isLoading, error, reload } = useActiveFloorplan(token);
 
     const wrapperRef = useRef(null);
@@ -40,6 +35,11 @@ export default function HeatmapPage() {
         activeFloorplan && activeFloorplan.imageUrl
             ? `http://server:4000${activeFloorplan.imageUrl}`
             : null;
+
+    if (!token) {
+        // Don’t render app UI for unauthenticated users
+        return null;
+    }
 
     return (
         <main className="min-h-screen bg-gray-100 p-6">
