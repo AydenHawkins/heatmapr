@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
-import { uploadFloorplan } from "../../components/server.js";
+import { uploadFloorplan } from "../../components/tools.js";
 
 
 export default function UploadFloorplanPage() {
@@ -11,6 +11,7 @@ export default function UploadFloorplanPage() {
     const [file, setFile] = useState(null);
     const [heightMeters, setHeightMeters] = useState("");
     const [widthMeters, setWidthMeters] = useState("");
+    const [isActive, setIsActive] = useState(false);
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState(null);
@@ -62,10 +63,16 @@ export default function UploadFloorplanPage() {
                 formData.append("widthMeters", widthMeters.trim());
             }
 
+            formData.append("isActive", String(isActive));
+
             const createdFloorplan = await uploadFloorplan(token, formData);
             console.log("Floorplan created:", createdFloorplan);
 
-            setSuccessMessage("Floorplan uploaded successfully.");
+            setSuccessMessage(
+                isActive
+                    ? "Floorplan uploaded and set as active."
+                    : "Floorplan uploaded successfully."
+            );
             setName("");
             setFile(null);
             setHeightMeters("");
@@ -158,6 +165,31 @@ export default function UploadFloorplanPage() {
                             Supported formats: PNG, JPG. A top-down architectural
                             floorplan works best.
                         </p>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-gray-200">
+                        <div>
+                            <p className="text-sm font-medium text-gray-700">
+                                Set as active floorplan
+                            </p>
+                            <p className="text-xs text-gray-500">
+                                Activating this floorplan will deactivate any currently active one.
+                            </p>
+                        </div>
+                        <label className="inline-flex items-center cursor-pointer">
+                            <input
+                                type="checkbox"
+                                className="sr-only peer"
+                                checked={isActive}
+                                disabled={isSubmitting}
+                                onChange={(e) => setIsActive(e.target.checked)}
+                            />
+                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-gray-500 rounded-full peer peer-checked:bg-gray-700 transition relative">
+                                <span
+                                    className="absolute top-[3px] left-[3px] h-4 w-4 bg-white rounded-full shadow transform transition peer-checked:translate-x-5"
+                                />
+                            </div>
+                        </label>
                     </div>
 
                     {error && (

@@ -5,7 +5,7 @@ import Cookies from "js-cookie";
 import h337 from "heatmap.js";
 import { useRouter } from "next/navigation";
 import FloorplanViewer from "../components/FloorplanViewer";
-import fetchHeatmapData from "../components/server.js";
+import fetchHeatmapData from "../components/tools.js";
 
 export default function HomePage() {
     // AUTH / GLOBAL STATE

@@ -9,13 +9,15 @@ const sharp = require("sharp");
  */
 class FloorPlanService {
   /**
-   * Create a new floor plan with uploaded image
-   * @param {string} userId - User ID who is uploading the floor plan
-   * @param {string} filename - Uploaded file name
-   * @param {string} name - Floor plan name
-   * @returns {Promise<Object>} Created floor plan
-   */
-  async createFloorPlan(userId, filename, name) {
+ * Create a new floor plan with uploaded image
+ * @param {string} userId - User ID who is uploading the floor plan
+ * @param {string} filename - Uploaded file name (from Multer)
+ * @param {string} name - Floor plan name
+ * @param {?number} widthMeters - Optional room width in meters
+ * @param {?number} heightMeters - Optional room height in meters
+ * @returns {Promise<Object>} Created floor plan
+ */
+  async createFloorPlan(userId, filename, name, widthMeters, heightMeters) {
     const imageUrl = `/uploads/floorplans/${filename}`;
     const imagePath = path.join(
       __dirname,
@@ -26,15 +28,28 @@ class FloorPlanService {
     // Get image dimensions using sharp
     const metadata = await sharp(imagePath).metadata();
 
+    const widthPixels = metadata.width || 0;
+    const heightPixels = metadata.height || 0;
+
+    const widthMetersValue = widthMeters ?? 0;
+    const heightMetersValue = heightMeters ?? 0;
+
+    let pixelsPerMeter = 0;
+    if (widthMetersValue > 0 && heightMetersValue > 0 && widthPixels && heightPixels) {
+      const ppmX = widthPixels / widthMetersValue;
+      const ppmY = heightPixels / heightMetersValue;
+      pixelsPerMeter = (ppmX + ppmY) / 2;
+    }
+
     const floorPlan = await floorPlanRepository.create({
       userId,
       name,
       imageUrl,
-      widthPixels: metadata.width,
-      heightPixels: metadata.height,
-      widthMeters: 0,
-      heightMeters: 0,
-      pixelsPerMeter: 0,
+      widthPixels,
+      heightPixels,
+      widthMeters: widthMetersValue,
+      heightMeters: heightMetersValue,
+      pixelsPerMeter,
       isActive: false,
     });
 
@@ -55,8 +70,16 @@ class FloorPlanService {
       throw new Error("Floor plan not found");
     }
 
-    // Calculate pixels per meter
-    const pixelsPerMeter = floorPlan.widthPixels / widthMeters;
+    if (widthMeters <= 0 || heightMeters <= 0) {
+      throw new Error("Dimensions must be positive numbers");
+    }
+
+    let pixelsPerMeter = 0;
+    if (widthMeters > 0 && heightMeters > 0 && widthPixels && heightPixels) {
+      const ppmX = widthPixels / widthMeters;
+      const ppmY = heightPixels / heightMeters;
+      pixelsPerMeter = (ppmX + ppmY) / 2;
+    }
 
     return await floorPlanRepository.update(id, {
       widthMeters,
@@ -79,6 +102,35 @@ class FloorPlanService {
 
     // Activate the selected one
     return await floorPlanRepository.update(id, { isActive: true });
+  }
+
+  /**
+  * Higher-level workflow for upload:
+  * create a floor plan and optionally activate it.
+  *
+  * This is what the upload endpoint should call.
+  */
+  async createAndOptionallyActivateFP(
+    userId,
+    filename,
+    name,
+    widthMeters,
+    heightMeters,
+    isActive,
+  ) {
+    const floorPlan = await this.createFloorPlan(
+      userId,
+      filename,
+      name,
+      widthMeters,
+      heightMeters,
+    );
+    if (isActive) {
+      await this.activateFloorPlan(floorPlan.id);
+      floorPlan.isActive = true;
+    }
+
+    return floorPlan;
   }
 
   /**
@@ -120,12 +172,15 @@ class FloorPlanService {
       throw new Error("Floor plan not found");
     }
 
-    // Delete image file
+    // Compute the actual file path for the stored image.
+    // imageUrl is like "/uploads/floorplans/<filename>"
+    const fileName = path.basename(floorPlan.imageUrl);
     const imagePath = path.join(
       __dirname,
-      "../../../public",
-      floorPlan.imageUrl,
+      "../../../public/uploads/floorplans",
+      fileName,
     );
+
     try {
       await fs.unlink(imagePath);
     } catch (error) {
