@@ -25,6 +25,14 @@ export default function HomePage() {
         }
     }, [router, token]);
 
+    function handleCreateEndpoint() {
+        router.push("/create");
+    }
+
+    function handleSetEndpoints() {
+        router.push("/set");
+    }
+
     const imagePath =
         activeFloorplan && activeFloorplan.imageUrl
             ? `http://server:4000${activeFloorplan.imageUrl}`
@@ -103,18 +111,23 @@ export default function HomePage() {
         const wrapperW = Math.round(wrapRect.width);
         const wrapperH = Math.round(wrapRect.height);
 
-        const imgAspect = naturalSize.width / naturalSize.height;
+        // get aspect ratio with floorplan dimensions from server, 
+        // natural image size used as backup
+        const floorplanAspect = activeFloorplan && activeFloorplan.widthPixels && activeFloorplan.heightPixels
+            ? activeFloorplan.widthPixels / activeFloorplan.heightPixels
+            : naturalSize.width / naturalSize.height;
+        
         const wrapAspect = wrapperW / wrapperH || 1;
 
         let imageW, imageH, offsetX, offsetY;
-        if (wrapAspect > imgAspect) {
+        if (wrapAspect > floorplanAspect) {
             imageH = wrapperH;
-            imageW = Math.round(imageH * imgAspect);
+            imageW = Math.round(imageH * floorplanAspect);
             offsetX = Math.round((wrapperW - imageW) / 2);
             offsetY = 0;
         } else {
             imageW = wrapperW;
-            imageH = Math.round(imageW / imgAspect);
+            imageH = Math.round(imageW / floorplanAspect);
             offsetX = 0;
             offsetY = Math.round((wrapperH - imageH) / 2);
         }
@@ -155,7 +168,7 @@ export default function HomePage() {
             console.error("heatmap.setData error", { err, imageW, imageH, data });
             setTimeout(() => renderHeatmap(), 50);
         }
-    }, [naturalSize, token]);
+    }, [naturalSize, token, activeFloorplan]);
 
     useEffect(() => {
         setHasIdCookie(Boolean(Cookies.get("ID")));
@@ -181,12 +194,14 @@ export default function HomePage() {
                 <section className="col-span-1 bg-white rounded-lg shadow p-4 flex flex-col justify-evenly">
                     <button
                         type="button"
+                        onClick={handleCreateEndpoint}
                         className="w-full py-3 rounded-md bg-gray-500 text-white hover:bg-gray-700 transition"
                     >
                         Create Endpoint
                     </button>
                     <button
                         type="button"
+                        onClick={handleSetEndpoints}
                         className="w-full py-3 rounded-md bg-gray-500 text-white hover:bg-gray-700 transition"
                     >
                         Set Endpoints

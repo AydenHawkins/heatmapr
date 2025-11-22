@@ -1,5 +1,5 @@
 export async function fetchHeatmapData(token) {
-    const response = await fetch("http://localhost:4000/api/heatmap", {
+    const response = await fetch("http://localhost:4000/api/positions/heatmap", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",

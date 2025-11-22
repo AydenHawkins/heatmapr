@@ -37,7 +37,10 @@ export default function FloorplanViewer({
                     </div>
                 </div>
             ) : (
-                <>
+                <div
+                    ref={overlayRef}
+                    className="absolute inset-0 pointer-events-none z-10"
+                >
                     <Image
                         key={imagePath}
                         src={imagePath}
@@ -54,11 +57,7 @@ export default function FloorplanViewer({
                         onError={() => setImageError(true)}
                         priority
                     />
-                    <div
-                        ref={overlayRef}
-                        className="absolute inset-0 pointer-events-none z-10"
-                    />
-                </>
+                </div>
             )}
         </div>
     );
