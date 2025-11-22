@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
+import { Toaster } from "react-hot-toast";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import LayoutClient from "./LayoutClient";
@@ -25,6 +26,7 @@ export default function RootLayout({ children }) {
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-background text-foreground`}>
         <LayoutClient HeaderComponent={Header} FooterComponent={Footer}>
           {children}
+          <Toaster position="bottom-center" />
         </LayoutClient>
       </body>
     </html>

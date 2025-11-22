@@ -74,8 +74,10 @@ class FloorPlanService {
       throw new Error("Dimensions must be positive numbers");
     }
 
+    const { widthPixels, heightPixels } = floorPlan;
+
     let pixelsPerMeter = 0;
-    if (widthMeters > 0 && heightMeters > 0 && widthPixels && heightPixels) {
+    if (widthPixels > 0 && heightPixels > 0) {
       const ppmX = widthPixels / widthMeters;
       const ppmY = heightPixels / heightMeters;
       pixelsPerMeter = (ppmX + ppmY) / 2;

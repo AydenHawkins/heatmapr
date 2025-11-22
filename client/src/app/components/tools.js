@@ -1,19 +1,20 @@
 export async function fetchHeatmapData(token) {
-    const response = await fetch("http://localhost:4000/api//positions/heatmap", {
+    const res = await fetch("http://localhost:4000/api//positions/heatmap", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
         }
     });
-    if (!response.ok) {
-        throw new Error(`Heatmap API error: ${response.status} ${response.statusText}`);
+    if (!res.ok) {
+        throw new Error(`Heatmap API error: ${res.status} ${res.statusText}`);
     }
-    const points = await response.json();
+    const points = await res.json();
     return points.savedPositions;
 }
+
 export async function createEndpoint(token, endpoint) {
-    const response = await fetch("http://localhost:4000/api/endpoint", {
+    const res = await fetch("http://localhost:4000/api/endpoint", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -27,13 +28,13 @@ export async function createEndpoint(token, endpoint) {
         }
     });
 
-    if (!response.ok) {
-        throw new Error(`Create Endpoint API error: ${response.status} ${response.statusText}`);
+    if (!res.ok) {
+        throw new Error(`Create Endpoint API error: ${res.status} ${res.statusText}`);
     }
 }
 
 export async function setEndpoints(token, endpoint) {
-    const response = await fetch(`http://localhost:4000/endpoint/${endpoint.id}`, {
+    const res = await fetch(`http://localhost:4000/endpoint/${endpoint.id}`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
@@ -48,14 +49,13 @@ export async function setEndpoints(token, endpoint) {
         }
     });
 
-    if (!response.ok) {
-        throw new Error(`Set Endpoint API error: ${response.status} ${response.statusText}`);
+    if (!res.ok) {
+        throw new Error(`Set Endpoint API error: ${res.status} ${res.statusText}`);
     }
 }
 
-
 export async function uploadFloorplan(token, floorplanData) {
-    const response = await fetch("http://localhost:4000/api/floorplan", {
+    const res = await fetch("http://localhost:4000/api/floorplan", {
         method: "POST",
         headers: {
             Authorization: `Bearer ${token}`,
@@ -63,46 +63,84 @@ export async function uploadFloorplan(token, floorplanData) {
         body: floorplanData,
     });
 
-    if (!response.ok) {
-        const text = await response.text().catch(() => "");
+    if (!res.ok) {
+        const text = await res.text().catch(() => "");
         throw new Error(
-            `Upload Floorplan API error: ${response.status} ${response.statusText} ${text}`
+            `Upload Floorplan API error: ${res.status} ${res.statusText} ${text}`
         );
     }
 
-    return await response.json();
+    return await res.json();
 }
 
-
-export async function getFloorplans(token) {
-    const response = await fetch("http://localhost:4000/api/floorplan", {
+// fetch the list of floorplans
+export async function fetchFloorplans(token) {
+    const res = await fetch("http://localhost:4000/api/floorplan", {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
-        }
+        },
     });
 
-    if (!response.ok) {
-        throw new Error(`Get Floorplans API error: ${response.status} ${response.statusText}`);
+    if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(`Get Floorplans API error: ${res.status} ${res.statusText} ${text}`);
     }
 
-    const floorplans = await response.json();
-    return floorplans;
+    return await res.json();
 }
 
-export async function setActiveFloorplan(token) {
-    const response = await fetch(`http://localhost:4000/api/floorplan/activate`, {
+// Activate a floorplan by id
+export async function activateFloorplan(token, id) {
+    const res = await fetch(`http://localhost:4000/api/floorplan/${id}/activate`, {
+        method: "PUT", // or POST – adjust to match your route
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+        },
+    });
+
+    if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(`Activate floorplan failed: ${res.status} ${text}`);
+    }
+
+    return await res.json();
+}
+
+// Update width/height in meters
+export async function updateFloorplanDimensions(token, id, widthMeters, heightMeters) {
+    const res = await fetch(`http://localhost:4000/api/floorplan/${id}/dimensions`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
-        }
+        },
+        body: JSON.stringify({ widthMeters, heightMeters }),
     });
-    if (res.status === 404) {
-        return res.status;
+
+    if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(`Update dimensions failed: ${res.status} ${text}`);
     }
-    if (!response.ok) {
-        throw new Error(`Set Active Floorplan API error: ${response.status} ${response.statusText}`);
+
+    return await res.json();
+}
+
+// Delete a floorplan by id
+export async function deleteFloorplan(token, id) {
+    const res = await fetch(`http://localhost:4000/api/floorplan/${id}`, {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+
+    if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(`Delete floorplan failed: ${res.status} ${text}`);
     }
+
+    return true;
 }

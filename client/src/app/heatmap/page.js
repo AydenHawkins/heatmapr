@@ -210,9 +210,10 @@ export default function HomePage() {
                     </button>
                     <button
                         type="button"
+                        onClick={() => router.push("/floorplan/manage")}
                         className="w-full py-3 rounded-md bg-gray-500 text-white hover:bg-gray-700 transition"
                     >
-                        Set Floorplan
+                        Manage Floorplans
                     </button>
                 </section>
 

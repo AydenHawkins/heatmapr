@@ -123,20 +123,6 @@ export default function UploadFloorplanPage() {
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Height (meters)
-                            </label>
-                            <input
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                value={heightMeters}
-                                onChange={(e) => setHeightMeters(e.target.value)}
-                                className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
-                                placeholder="optional"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
                                 Width (meters)
                             </label>
                             <input
@@ -145,6 +131,20 @@ export default function UploadFloorplanPage() {
                                 step="0.01"
                                 value={widthMeters}
                                 onChange={(e) => setWidthMeters(e.target.value)}
+                                className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
+                                placeholder="optional"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Height (meters)
+                            </label>
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={heightMeters}
+                                onChange={(e) => setHeightMeters(e.target.value)}
                                 className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
                                 placeholder="optional"
                             />

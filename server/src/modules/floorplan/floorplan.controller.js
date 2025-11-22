@@ -69,22 +69,23 @@ class FloorPlanController {
       const { id } = req.params;
       const { widthMeters, heightMeters } = req.body;
 
-      if (!widthMeters || !heightMeters) {
+      const w = Number(widthMeters);
+      const h = Number(heightMeters);
+
+      if (!Number.isFinite(w) || !Number.isFinite(h)) {
         return res.status(400).json({
-          error: "Width and height in meters are required",
+          error: "Width and height in meters must be numbers",
         });
       }
 
-      if (widthMeters <= 0 || heightMeters <= 0) {
+      if (w <= 0 || h <= 0) {
         return res.status(400).json({
           error: "Dimensions must be positive numbers",
         });
       }
 
       const floorPlan = await floorPlanService.setDimensions(
-        parseInt(id),
-        parseFloat(widthMeters),
-        parseFloat(heightMeters),
+        Number(id), w, h
       );
 
       res.json(floorPlan);
