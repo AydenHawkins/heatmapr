@@ -1,7 +1,7 @@
 // src/lib/heatmapApi.js
 
 export async function fetchHeatmapData(token) {
-    const res = await fetch("http://server:4000/api/positions/latest", {
+    const res = await fetch("http://localhost:4000/api/positions/heatmap", {
         method: "GET",
         headers: {
             "Content-Type": "application/json",

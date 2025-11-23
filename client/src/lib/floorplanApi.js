@@ -1,7 +1,7 @@
 // src/lib/floorplanApi.js
 
 export async function uploadFloorplan(token, floorplanData) {
-    const res = await fetch("http://server:4000/api/floorplan", {
+    const res = await fetch("http://localhost:4000/api/floorplan", {
         method: "POST",
         headers: {
             Authorization: `Bearer ${token}`,
@@ -20,7 +20,7 @@ export async function uploadFloorplan(token, floorplanData) {
 }
 
 export async function fetchFloorplans(token) {
-    const res = await fetch("http://server:4000/api/floorplan", {
+    const res = await fetch("http://localhost:4000/api/floorplan", {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -39,7 +39,7 @@ export async function fetchFloorplans(token) {
 }
 
 export async function fetchActiveFloorplan(token) {
-    const res = await fetch("http://server:4000/api/floorplan/active", {
+    const res = await fetch("http://localhost:4000/api/floorplan/active", {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -64,7 +64,7 @@ export async function fetchActiveFloorplan(token) {
 
 export async function activateFloorplanById(token, id) {
     const res = await fetch(
-        `http://server:4000/api/floorplan/${id}/activate`,
+        `http://localhost:4000/api/floorplan/${id}/activate`,
         {
             method: "PUT",
             headers: {
@@ -89,7 +89,7 @@ export async function updateFloorplanDimensions(
     heightMeters
 ) {
     const res = await fetch(
-        `http://server:4000/api/floorplan/${id}/dimensions`,
+        `http://localhost:4000/api/floorplan/${id}/dimensions`,
         {
             method: "PUT",
             headers: {
@@ -110,7 +110,7 @@ export async function updateFloorplanDimensions(
 
 export async function deleteFloorplan(token, id) {
     const res = await fetch(
-        `http://server:4000/api/floorplan/${id}`,
+        `http://localhost:4000/api/floorplan/${id}`,
         {
             method: "DELETE",
             headers: {
