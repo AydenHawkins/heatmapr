@@ -1,8 +1,9 @@
 "use client";
 
 import Cookies from "js-cookie";
-import "../../components/server.js";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { setEndpoints } from "../../../lib/endpointApi.js";
+import { useRouter } from "next/navigation";
 
 export default function SetEnpoint() {
 
@@ -22,6 +23,12 @@ export default function SetEnpoint() {
         }
         await setEndpoints(token, endpoint);
     }
+
+    useEffect(() => {
+            if (!token) {
+                router.replace("/login");
+            }
+        }, [token, router]);
 
     return (
         <div className="bg-white rounded-lg shadow p-4">
