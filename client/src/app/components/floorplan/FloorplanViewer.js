@@ -23,6 +23,14 @@ export default function FloorplanViewer({
         setReloadToken((t) => t + 1);
     };
 
+    if (!imagePath) {
+        return (
+            <div className="flex items-center justify-center w-full h-full bg-gray-100">
+                <p className="text-gray-600">Loading image...</p>
+            </div>
+        );
+    }
+
     if (imageError) {
         return (
             <div className="flex flex-col items-center justify-center w-full h-full bg-white/80 dark:bg-black/60 p-6">

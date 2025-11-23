@@ -8,25 +8,29 @@ Isolated heatmap rendering logic from components that use it.
 
 import { useEffect, useCallback } from "react";
 import h337 from "heatmap.js";
-import fetchHeatmapData from "@/lib/heatmapApi";
+import { fetchHeatmapData } from "@/lib/heatmapApi";
 
 export default function useHeatmapRenderer({
     wrapperRef,
     overlayRef,
     naturalSize,
     token,
+    activeFloorplan,
 }) {
     const renderHeatmap = useCallback(async () => {
         const overlay = overlayRef.current;
         const wrapper = wrapperRef.current;
 
-        if (!overlay || !wrapper || !naturalSize || !token) return;
+        if (!overlay || !wrapper || !naturalSize || !token || !activeFloorplan) return;
 
         const points = await fetchHeatmapData(token);
+        
+        const widthMeters = activeFloorplan.widthMeters;
+        const heightMeters = activeFloorplan.heightMeters;
 
         const normalizedPoints = points.map((p) => ({
-            x: p.x,
-            y: p.y,
+            x: p.x / widthMeters,
+            y: p.y / heightMeters,
             value: 6,
         }));
 
@@ -80,8 +84,8 @@ export default function useHeatmapRenderer({
         const data = {
             max: 10,
             data: normalizedPoints.map((p) => ({
-                x: Math.min(Math.max(0, Math.round(p.x * imageW)), Math.max(0, imageW - 1)),
-                y: Math.min(Math.max(0, Math.round(p.y * imageH)), Math.max(0, imageH - 1)),
+                x: Math.round(Math.min(Math.max(0, p.x * imageW), imageW - 1)),
+                y: Math.round(Math.min(Math.max(0, p.y * imageH), imageH - 1)),
                 value: p.value,
             })),
         };
@@ -92,7 +96,7 @@ export default function useHeatmapRenderer({
             console.error("heatmap.setData error", { err, imageW, imageH, data });
             setTimeout(() => renderHeatmap(), 50);
         }
-    }, [overlayRef, wrapperRef, naturalSize, token]);
+    }, [overlayRef, wrapperRef, naturalSize, token, activeFloorplan]);
 
     useEffect(() => {
         if (!naturalSize || !token) return;
