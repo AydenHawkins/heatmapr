@@ -12,6 +12,7 @@ export default function CreateEndpoint() {
     const [endpointY, setEndpointY] = useState(0);
     const [endpointZ, setEndpointZ] = useState(0);
     const token = Cookies.get("ID");
+    const router = useRouter();
 
     async function handleCreateEndpoint(e) {
         e.preventDefault();
