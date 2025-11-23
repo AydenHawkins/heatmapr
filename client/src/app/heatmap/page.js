@@ -167,14 +167,14 @@ export default function HeatmapPage() {
                     {/* left controls untouched */}
                     <button
                         type="button"
-                        onClick={handleCreateEndpoint}
+                        onClick={() => router.push("/endpoints/create")}
                         className="w-full py-3 rounded-md bg-gray-500 text-white hover:bg-gray-700 transition"
                     >
                         Create Endpoint
                     </button>
                     <button
                         type="button"
-                        onClick={handleSetEndpoints}
+                        onClick={() => router.push("/endpoints/set")}
                         className="w-full py-3 rounded-md bg-gray-500 text-white hover:bg-gray-700 transition"
                     >
                         Set Endpoints
