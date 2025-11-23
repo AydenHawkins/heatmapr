@@ -16,6 +16,7 @@ export default function useHeatmapRenderer({
     naturalSize,
     token,
     activeFloorplan,
+    endpoints = [],
 }) {
     const renderHeatmap = useCallback(async () => {
         const overlay = overlayRef.current;
@@ -24,7 +25,7 @@ export default function useHeatmapRenderer({
         if (!overlay || !wrapper || !naturalSize || !token || !activeFloorplan) return;
 
         const points = await fetchHeatmapData(token);
-        
+
         const widthMeters = activeFloorplan.widthMeters;
         const heightMeters = activeFloorplan.heightMeters;
 
@@ -90,13 +91,46 @@ export default function useHeatmapRenderer({
             })),
         };
 
+        console.log("heatmap.setData", { data, imageW, imageH });
+
         try {
             heatmapInstance.setData(data);
         } catch (err) {
             console.error("heatmap.setData error", { err, imageW, imageH, data });
             setTimeout(() => renderHeatmap(), 50);
         }
-    }, [overlayRef, wrapperRef, naturalSize, token, activeFloorplan]);
+        // --- Endpoint markers (Pis) ---
+        if (Array.isArray(endpoints) && endpoints.length > 0) {
+            endpoints.forEach((ep) => {
+                if (
+                    typeof ep.x !== "number" ||
+                    typeof ep.y !== "number"
+                ) {
+                    return;
+                }
+
+                const xNorm = ep.x / widthMeters;
+                const yNorm = ep.y / heightMeters;
+
+                const markerX = xNorm * imageW;
+                const markerY = yNorm * imageH;
+
+                const marker = document.createElement("div");
+                marker.style.position = "absolute";
+                marker.style.width = "14px";
+                marker.style.height = "14px";
+                marker.style.borderRadius = "9999px";
+                marker.style.backgroundColor = "#1d4ed8"; // blue
+                marker.style.border = "2px solid white";
+                marker.style.transform = "translate(-50%, -50%)";
+                marker.style.left = `${markerX}px`;
+                marker.style.top = `${markerY}px`;
+                marker.title = ep.name || "Endpoint";
+
+                overlay.appendChild(marker);
+            });
+        }
+    }, [overlayRef, wrapperRef, naturalSize, token, activeFloorplan, endpoints]);
 
     useEffect(() => {
         if (!naturalSize || !token) return;
@@ -114,5 +148,5 @@ export default function useHeatmapRenderer({
             window.removeEventListener("resize", onResize);
             clearTimeout(t);
         };
-    }, [renderHeatmap, naturalSize, token]);
+    }, [renderHeatmap, naturalSize, token, activeFloorplan]);
 }

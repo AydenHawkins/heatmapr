@@ -22,6 +22,29 @@ export async function createEndpoint(token, endpoint) {
     return await res.json();
 }
 
+export async function fetchEndpoints(token) {
+    const res = await fetch("http://localhost:4000/api/endpoints", {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+        },
+    });
+
+    if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(
+            `Fetch endpoints API error: ${res.status} ${res.statusText} ${text}`
+        );
+    }
+
+    const data = await res.json();
+
+    // Adjust if your controller returns a different shape.
+    // e.g. { endpoints: [...] } vs just [ ... ]
+    return Array.isArray(data) ? data : data.endpoints ?? [];
+}
+
 export async function updateEndpoint(token, endpoint) {
     const res = await fetch(`http://localhost:4000/api/endpoint/${endpoint.id}`, {
         method: "PUT",

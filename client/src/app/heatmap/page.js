@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import useActiveFloorplan from "@/hooks/useActiveFloorplan";
 import useHeatmapRenderer from "@/hooks/useHeatmapRenderer";
+import useEndpoints from "@/hooks/useEndpoints";
 import FloorplanPanel from "@/app/components/floorplan/FloorplanPanel";
 
 export default function HeatmapPage() {
@@ -19,7 +20,12 @@ export default function HeatmapPage() {
     }, [router, token]);
 
     const { activeFloorplan, isLoading, error, reload } = useActiveFloorplan(token);
-
+    const {
+        endpoints,
+        isLoading: endpointsLoading,
+        error: endpointsError,
+        reload: reloadEndpoints,
+    } = useEndpoints(token);
     const wrapperRef = useRef(null);
     const overlayRef = useRef(null);
     const [naturalSize, setNaturalSize] = useState(null);
@@ -30,6 +36,7 @@ export default function HeatmapPage() {
         naturalSize,
         token,
         activeFloorplan,
+        endpoints,
     });
 
     const imagePath =
