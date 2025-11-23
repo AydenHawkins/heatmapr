@@ -22,8 +22,8 @@ export async function createEndpoint(token, endpoint) {
     return await res.json();
 }
 
-export async function fetchEndpoints(token) {
-    const res = await fetch("http://localhost:4000/api/endpoints", {
+export async function fetchEndpointStatus(token) {
+    const res = await fetch("http://localhost:4000/api/endpoints/status", {
         method: "GET",
         headers: {
             "Content-Type": "application/json",

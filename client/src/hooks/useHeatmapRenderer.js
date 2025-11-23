@@ -115,12 +115,15 @@ export default function useHeatmapRenderer({
                 const markerX = xNorm * imageW;
                 const markerY = yNorm * imageH;
 
+                const isActive = ep.isActive === true;
+                const markerColor = isActive ? "#1d4ed8" : "#dc2626";
+
                 const marker = document.createElement("div");
                 marker.style.position = "absolute";
                 marker.style.width = "14px";
                 marker.style.height = "14px";
                 marker.style.borderRadius = "9999px";
-                marker.style.backgroundColor = "#1d4ed8"; // blue
+                marker.style.backgroundColor = markerColor;
                 marker.style.border = "2px solid white";
                 marker.style.transform = "translate(-50%, -50%)";
                 marker.style.left = `${markerX}px`;

@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { fetchEndpoints } from "@/lib/endpointApi";
+import { fetchEndpointStatus } from "@/lib/endpointApi";
 
 export default function useEndpoints(token) {
     const [endpoints, setEndpoints] = useState([]);
@@ -16,7 +16,7 @@ export default function useEndpoints(token) {
         setError(null);
 
         try {
-            const data = await fetchEndpoints(token);
+            const data = await fetchEndpointStatus(token);
             setEndpoints(data);
         } catch (err) {
             console.error("useEndpoints error:", err);
