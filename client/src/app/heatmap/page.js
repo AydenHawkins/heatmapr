@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import useActiveFloorplan from "@/hooks/useActiveFloorplan";
 import useHeatmapRenderer from "@/hooks/useHeatmapRenderer";
+import useEndpoints from "@/hooks/useEndpoints";
 import FloorplanPanel from "@/app/components/floorplan/FloorplanPanel";
 
 export default function HeatmapPage() {
@@ -19,7 +20,12 @@ export default function HeatmapPage() {
     }, [router, token]);
 
     const { activeFloorplan, isLoading, error, reload } = useActiveFloorplan(token);
-
+    const {
+        endpoints,
+        isLoading: endpointsLoading,
+        error: endpointsError,
+        reload: reloadEndpoints,
+    } = useEndpoints(token);
     const wrapperRef = useRef(null);
     const overlayRef = useRef(null);
     const [naturalSize, setNaturalSize] = useState(null);
@@ -29,6 +35,8 @@ export default function HeatmapPage() {
         overlayRef,
         naturalSize,
         token,
+        activeFloorplan,
+        endpoints,
     });
 
     const imagePath =
@@ -45,15 +53,17 @@ export default function HeatmapPage() {
         <main className="min-h-screen bg-gray-100 p-6">
             <div className="grid grid-cols-4 gap-6 h-full">
                 <section className="col-span-1 bg-white rounded-lg shadow p-4 flex flex-col justify-evenly">
-                    {/* left controls untouched */}
+                    {/* left controls */}
                     <button
                         type="button"
+                        onClick={() => router.push("/endpoints/create")}
                         className="w-full py-3 rounded-md bg-gray-500 text-white hover:bg-gray-700 transition"
                     >
                         Create Endpoint
                     </button>
                     <button
                         type="button"
+                        onClick={() => router.push("/endpoints/set")}
                         className="w-full py-3 rounded-md bg-gray-500 text-white hover:bg-gray-700 transition"
                     >
                         Set Endpoints

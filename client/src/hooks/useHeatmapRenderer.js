@@ -8,25 +8,30 @@ Isolated heatmap rendering logic from components that use it.
 
 import { useEffect, useCallback } from "react";
 import h337 from "heatmap.js";
-import fetchHeatmapData from "@/lib/heatmapApi";
+import { fetchHeatmapData } from "@/lib/heatmapApi";
 
 export default function useHeatmapRenderer({
     wrapperRef,
     overlayRef,
     naturalSize,
     token,
+    activeFloorplan,
+    endpoints = [],
 }) {
     const renderHeatmap = useCallback(async () => {
         const overlay = overlayRef.current;
         const wrapper = wrapperRef.current;
 
-        if (!overlay || !wrapper || !naturalSize || !token) return;
+        if (!overlay || !wrapper || !naturalSize || !token || !activeFloorplan) return;
 
         const points = await fetchHeatmapData(token);
 
+        const widthMeters = activeFloorplan.widthMeters;
+        const heightMeters = activeFloorplan.heightMeters;
+
         const normalizedPoints = points.map((p) => ({
-            x: p.x,
-            y: p.y,
+            x: p.x / widthMeters,
+            y: p.y / heightMeters,
             value: 6,
         }));
 
@@ -80,11 +85,13 @@ export default function useHeatmapRenderer({
         const data = {
             max: 10,
             data: normalizedPoints.map((p) => ({
-                x: Math.min(Math.max(0, Math.round(p.x * imageW)), Math.max(0, imageW - 1)),
-                y: Math.min(Math.max(0, Math.round(p.y * imageH)), Math.max(0, imageH - 1)),
+                x: Math.round(Math.min(Math.max(0, p.x * imageW), imageW - 1)),
+                y: Math.round(Math.min(Math.max(0, p.y * imageH), imageH - 1)),
                 value: p.value,
             })),
         };
+
+        console.log("heatmap.setData", { data, imageW, imageH });
 
         try {
             heatmapInstance.setData(data);
@@ -92,7 +99,41 @@ export default function useHeatmapRenderer({
             console.error("heatmap.setData error", { err, imageW, imageH, data });
             setTimeout(() => renderHeatmap(), 50);
         }
-    }, [overlayRef, wrapperRef, naturalSize, token]);
+        // --- Endpoint markers (Pis) ---
+        if (Array.isArray(endpoints) && endpoints.length > 0) {
+            endpoints.forEach((ep) => {
+                if (
+                    typeof ep.x !== "number" ||
+                    typeof ep.y !== "number"
+                ) {
+                    return;
+                }
+
+                const xNorm = ep.x / widthMeters;
+                const yNorm = ep.y / heightMeters;
+
+                const markerX = xNorm * imageW;
+                const markerY = yNorm * imageH;
+
+                const isActive = ep.isActive === true;
+                const markerColor = isActive ? "#1d4ed8" : "#dc2626";
+
+                const marker = document.createElement("div");
+                marker.style.position = "absolute";
+                marker.style.width = "14px";
+                marker.style.height = "14px";
+                marker.style.borderRadius = "9999px";
+                marker.style.backgroundColor = markerColor;
+                marker.style.border = "2px solid white";
+                marker.style.transform = "translate(-50%, -50%)";
+                marker.style.left = `${markerX}px`;
+                marker.style.top = `${markerY}px`;
+                marker.title = ep.name || "Endpoint";
+
+                overlay.appendChild(marker);
+            });
+        }
+    }, [overlayRef, wrapperRef, naturalSize, token, activeFloorplan, endpoints]);
 
     useEffect(() => {
         if (!naturalSize || !token) return;
@@ -110,5 +151,5 @@ export default function useHeatmapRenderer({
             window.removeEventListener("resize", onResize);
             clearTimeout(t);
         };
-    }, [renderHeatmap, naturalSize, token]);
+    }, [renderHeatmap, naturalSize, token, activeFloorplan]);
 }

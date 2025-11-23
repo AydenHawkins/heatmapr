@@ -1,0 +1,31 @@
+# fly.toml app configuration file generated for heatmapr on 2025-11-20T10:25:44-05:00
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'heatmapr'
+primary_region = 'iad'
+
+[build]
+  dockerfile = 'Dockerfile-pg'
+
+[env]
+  POSTGRES_DB = 'jahc_db'
+  POSTGRES_USER = 'postgres'
+
+[[mounts]]
+  source = 'pgdata'
+  destination = '/var/lib/postgresql'
+
+[[services]]
+  protocol = 'tcp'
+  internal_port = 5432
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ['app']
+
+  [[services.ports]]
+    port = 5432
+
+[[vm]]
+  size = 'shared-cpu-1x'
