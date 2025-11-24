@@ -24,6 +24,6 @@ def get_credentials():
 
 if __name__ == "__main__":
     key, nm = get_credentials()
-    LOG_FILE = f"{datetime.now().strftime("%Y-%m-%d")}.json"
+    LOG_FILE = f'{datetime.now().strftime("%Y-%m-%d")}.json'
     ENDPOINT = "https://bc8b818f-41f2-4a89-a91b-26b1da019459.mock.pstmn.io/upload_success"
     scanner = Scanner(key, nm, LOG_FILE, ENDPOINT)

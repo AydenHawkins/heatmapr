@@ -154,21 +154,19 @@ class Scanner:
             "-n",
             "-v",
             "-e",
-            "ether",
-            "host",
-            "16:94:6c:5c:60:64",
         ]
 
-        mac_start = 3
-        packet_time = 0
+        mac_location = 3
+        packet_location = 0
         with subprocess.Popen(
             command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True
         ) as process:
             try:
                 for line in process.stdout:
+                    print(line)
                     parts = line.split()
                     try:
-                        packet_time = parts[packet_time]
+                        packet_time = parts[packet_location]
 
                         rssi = (
                             parts[parts.index("signal") - 1]
@@ -181,7 +179,7 @@ class Scanner:
                         mac_index = [
                             i for i, p in enumerate(parts) if p.startswith("SA:")
                         ]
-                        mac = parts[mac_index[0]][mac_start:] if mac_index else ""
+                        mac = parts[mac_index[0]][mac_location:] if mac_index else ""
 
                         new_reading = {
                             "mac": f"{mac}",

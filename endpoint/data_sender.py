@@ -53,6 +53,7 @@ class DataSender:
                 print("Unexpected Exception:", err)
             finally:
                 self.queue.task_done()
+                print(response.json())
 
     def send(self, data):
         """Sends the data to the server
