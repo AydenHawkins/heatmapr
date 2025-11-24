@@ -28,9 +28,7 @@ class EndpointController {
       const queryKeys = Object.keys(req.query);
       for (const key of queryKeys) {
         if (key.includes("[") || key.includes("]")) {
-          return res
-            .status(400)
-            .json({ error: "Invalid endpoint ID format" });
+          return res.status(400).json({ error: "Invalid endpoint ID format" });
         }
       }
 
@@ -39,9 +37,7 @@ class EndpointController {
       // Check for malformed query parameters (object notation, arrays, etc.)
       // Express query parser can create objects from query strings like id[gt]=0
       if (id !== undefined && typeof id !== "string") {
-        return res
-          .status(400)
-          .json({ error: "Invalid endpoint ID format" });
+        return res.status(400).json({ error: "Invalid endpoint ID format" });
       }
 
       if (id !== undefined) {
@@ -52,18 +48,14 @@ class EndpointController {
           !/^\d+$/.test(id) ||
           id.length > 10 // Prevent extremely large numbers
         ) {
-          return res
-            .status(400)
-            .json({ error: "Invalid endpoint ID format" });
+          return res.status(400).json({ error: "Invalid endpoint ID format" });
         }
 
         const endpointId = parseInt(id, 10);
 
         // Additional validation after parsing
         if (endpointId <= 0 || endpointId > Number.MAX_SAFE_INTEGER) {
-          return res
-            .status(400)
-            .json({ error: "Invalid endpoint ID format" });
+          return res.status(400).json({ error: "Invalid endpoint ID format" });
         }
 
         const endpoint = await endpointService.getEndpointStatus(endpointId);
