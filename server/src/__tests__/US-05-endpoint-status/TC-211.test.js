@@ -160,12 +160,16 @@ describe("TC-211: Malformed query request", () => {
     // Should either succeed (ignoring unknown params) or return error
     expect([200, 400]).toContain(response.status);
 
+    // Verify response structure is appropriate for the status
+    /* eslint-disable jest/no-conditional-expect */
     if (response.status === 200) {
       // If successful, should return array of all endpoints
       expect(Array.isArray(response.body)).toBe(true);
-    } else {
+    }
+    if (response.status === 400) {
       // If error, should have error property
       expect(response.body).toHaveProperty("error");
     }
+    /* eslint-enable jest/no-conditional-expect */
   });
 });

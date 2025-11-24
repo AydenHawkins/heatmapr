@@ -90,6 +90,7 @@ describe("TC-215: Concurrent queries during status update", () => {
     expect(lastSeenDate.getTime()).not.toBeNaN();
 
     // Check that the state is consistent (not corrupted)
+    /* eslint-disable jest/no-conditional-expect */
     if (isOnline === true) {
       // If online, timestamp should be the new one (or at least recent)
       // Allow for either new timestamp or initial timestamp (race condition)
@@ -98,10 +99,12 @@ describe("TC-215: Concurrent queries during status update", () => {
         initialTimestamp.getTime(),
       ];
       expect(possibleTimestamps).toContain(lastSeenDate.getTime());
-    } else {
+    }
+    if (isOnline === false) {
       // If offline, timestamp should be the initial one
       expect(lastSeenDate.getTime()).toBe(initialTimestamp.getTime());
     }
+    /* eslint-enable jest/no-conditional-expect */
 
     // Verify no data corruption - all fields should be valid
     expect(typeof response.body.id).toBe("number");
