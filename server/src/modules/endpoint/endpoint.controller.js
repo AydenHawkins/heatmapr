@@ -25,10 +25,27 @@ class EndpointController {
     try {
       const { id } = req.query;
 
-      if (id) {
-        const endpointId = parseInt(id);
-        if (isNaN(endpointId)) {
-          return res.status(400).json({ error: "Invalid endpoint id" });
+      if (id !== undefined) {
+        // Validate ID format before attempting to parse
+        // Must be a non-empty string containing only digits, with reasonable length
+        if (
+          typeof id !== "string" ||
+          id.trim() === "" ||
+          !/^\d+$/.test(id) ||
+          id.length > 10 // Prevent extremely large numbers
+        ) {
+          return res
+            .status(400)
+            .json({ error: "Invalid endpoint ID format" });
+        }
+
+        const endpointId = parseInt(id, 10);
+
+        // Additional validation after parsing
+        if (endpointId <= 0 || endpointId > Number.MAX_SAFE_INTEGER) {
+          return res
+            .status(400)
+            .json({ error: "Invalid endpoint ID format" });
         }
 
         const endpoint = await endpointService.getEndpointStatus(endpointId);
