@@ -2,9 +2,7 @@
  * Black Box Test Suite for User Story #5
  * As a system operator, I want the server to track and expose the best-known status
  * of all endpoints (online, last scan) so that I can monitor fleet health.
- */
-
-/**
+ *
  * Test Case: TC-200
  * Description: Query returns online status for active endpoint
  * Precondition: Endpoint "endpoint-A" has sent a status message recently
