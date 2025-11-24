@@ -1,7 +1,8 @@
 """This module creates a Scanner which collects data"""
+
 import json
 from datetime import datetime
-from scanner import Scanner
+from endpoint.scanner import Scanner
 
 
 def get_credentials():
@@ -22,8 +23,11 @@ def get_credentials():
 
     return api_key, name
 
+
 if __name__ == "__main__":
     key, nm = get_credentials()
     LOG_FILE = f'{datetime.now().strftime("%Y-%m-%d")}.json'
-    ENDPOINT = "https://bc8b818f-41f2-4a89-a91b-26b1da019459.mock.pstmn.io/upload_success"
+    ENDPOINT = (
+        "https://bc8b818f-41f2-4a89-a91b-26b1da019459.mock.pstmn.io/upload_success"
+    )
     scanner = Scanner(key, nm, LOG_FILE, ENDPOINT)

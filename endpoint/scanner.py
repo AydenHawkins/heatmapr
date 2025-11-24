@@ -155,8 +155,8 @@ class Scanner:
             "-e",
         ]
 
-        mac_location = 3
-        packet_location = 0
+        # mac_location = 3
+        # packet_location = 0
         with subprocess.Popen(
             command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True
         ) as process:
@@ -165,7 +165,7 @@ class Scanner:
                     parts = line.split()
                     print(parts)
                     try:
-                        packet_time = parts[packet_location]
+                        packet_time = parts[0]
 
                         rssi = (
                             parts[parts.index("signal") - 1]
@@ -179,11 +179,11 @@ class Scanner:
                         mac_index = [
                             i for i, p in enumerate(parts) if p.startswith("SA:")
                         ]
-                        mac = parts[mac_index[0]][mac_location:] if mac_index else None
-                        
+                        mac = parts[mac_index[0]][3:] if mac_index else None
+
                         if mac is None:
                             raise ValueError
-                        
+
                         new_reading = {
                             "mac": f"{mac}",
                             "rssi": f"{rssi}",
@@ -198,7 +198,7 @@ class Scanner:
                         self.logger.log(new_reading)
                         print(self.logger.buffer)
 
-                    except (IndexError, ValueError) as e:
-                        print(e)
+                    except (IndexError, ValueError):
+                        continue
             except KeyboardInterrupt:
                 process.terminate()
