@@ -2,9 +2,9 @@
 
 import subprocess
 from datetime import datetime
-from data_sender import DataSender
-from logger import Logger
-from scanner_exception import ScannerException
+from endpoint.data_sender import DataSender
+from endpoint.logger import Logger
+from endpoint.scanner_exception import ScannerException
 
 
 class Scanner:
@@ -143,7 +143,6 @@ class Scanner:
             print(f"ScannerError: {e}")
             return
 
-        print("Now Listening")
         command = [
             "sudo",
             "tcpdump",
@@ -163,8 +162,8 @@ class Scanner:
         ) as process:
             try:
                 for line in process.stdout:
-                    print(line)
                     parts = line.split()
+                    print(parts)
                     try:
                         packet_time = parts[packet_location]
 
@@ -173,14 +172,18 @@ class Scanner:
                             if "signal" in parts
                             else ""
                         )
+
                         rssi_end = rssi.index("d")
                         rssi = rssi[:rssi_end]
 
                         mac_index = [
                             i for i, p in enumerate(parts) if p.startswith("SA:")
                         ]
-                        mac = parts[mac_index[0]][mac_location:] if mac_index else ""
-
+                        mac = parts[mac_index[0]][mac_location:] if mac_index else None
+                        
+                        if mac is None:
+                            raise ValueError
+                        
                         new_reading = {
                             "mac": f"{mac}",
                             "rssi": f"{rssi}",
@@ -193,8 +196,9 @@ class Scanner:
                         }
                         self.sender.send(new_payload)
                         self.logger.log(new_reading)
+                        print(self.logger.buffer)
 
-                    except (IndexError, ValueError):
-                        continue
+                    except (IndexError, ValueError) as e:
+                        print(e)
             except KeyboardInterrupt:
                 process.terminate()

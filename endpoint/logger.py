@@ -5,7 +5,6 @@ import threading
 import time
 from datetime import datetime
 
-
 class Logger:
     """Logger class for logging data
 
@@ -18,7 +17,6 @@ class Logger:
         log(reading:dict): Logs the reading
         stop(): Stops execution and logs final readings
     """
-
     def __init__(self, filename, flush_interval=30, max_batch_size=100):
         self.filename = filename
         self.flush_interval = flush_interval
@@ -31,7 +29,7 @@ class Logger:
 
     def log(self, reading):
         """Stores a reading, and logs if necessary
-
+        
         Args:
             reading (dict): The reading
 
@@ -53,10 +51,8 @@ class Logger:
                     if "readings" not in data:
                         data["readings"] = []
             except (FileNotFoundError, json.JSONDecodeError):
-                data = {
-                    "timestamp": datetime.now().strftime("%Y-%m-%d"),
-                    "readings": [],
-                }
+                print("whoops no file")
+                data = {"timestamp": datetime.now().strftime("%Y-%m-%d"), "readings" : []}
 
             data["readings"].extend(self.buffer)
 
@@ -76,13 +72,13 @@ class Logger:
 
     def stop(self):
         """Stops threads of execution and logs final
-
+        
         Args:
             None
 
         Returns:
             None
-
+        
         """
         self._stop_event.set()
         self._thread.join()
