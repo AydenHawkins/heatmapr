@@ -23,13 +23,31 @@ class EndpointController {
    */
   async getEndpointStatus(req, res) {
     try {
+      // Check for malicious query parameter patterns (object notation, etc.)
+      // Examples: id[gt]=0 becomes req.query['id[gt]'] or req.query.id = {gt: 0}
+      const queryKeys = Object.keys(req.query);
+      for (const key of queryKeys) {
+        if (key.includes("[") || key.includes("]")) {
+          return res
+            .status(400)
+            .json({ error: "Invalid endpoint ID format" });
+        }
+      }
+
       const { id } = req.query;
+
+      // Check for malformed query parameters (object notation, arrays, etc.)
+      // Express query parser can create objects from query strings like id[gt]=0
+      if (id !== undefined && typeof id !== "string") {
+        return res
+          .status(400)
+          .json({ error: "Invalid endpoint ID format" });
+      }
 
       if (id !== undefined) {
         // Validate ID format before attempting to parse
         // Must be a non-empty string containing only digits, with reasonable length
         if (
-          typeof id !== "string" ||
           id.trim() === "" ||
           !/^\d+$/.test(id) ||
           id.length > 10 // Prevent extremely large numbers
