@@ -48,7 +48,11 @@ jobs:
 
       - name: Run ESLint (fail if issues)
         working-directory: ./server
-        run: npx eslint src --max-warnings=0
+        run: |
+          echo "Checking for eslint config files:"
+          find . -name "eslint.config.*" -o -name ".eslintrc*" | grep -v node_modules || true
+          echo "Running ESLint:"
+          npx eslint --no-cache src --max-warnings=0
 
       - name: Set up database
         working-directory: ./server
