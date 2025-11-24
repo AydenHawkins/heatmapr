@@ -1,8 +1,8 @@
 require("dotenv").config();
 
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
-const path = require("path");
 const prisma = require("./db");
 const EndpointValidator = require("./workers/endpointValidator");
 const PositionCalculator = require("./workers/positionCalculator");
