@@ -116,7 +116,7 @@ describe("TC-202: Query returns status for multiple endpoints", () => {
     expect(endpointBLastSeen).toBeInstanceOf(Date);
     expect(endpointBLastSeen.getTime()).not.toBeNaN();
     expect(Date.now() - endpointBLastSeen.getTime()).toBeGreaterThan(
-      5 * 60 * 1000
+      5 * 60 * 1000,
     ); // Old
 
     // Verify endpoint C (online with scan data)

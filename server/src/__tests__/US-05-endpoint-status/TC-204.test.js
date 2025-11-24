@@ -68,8 +68,7 @@ describe("TC-204: Timestamp format is valid and parseable", () => {
 
     // Verify timestamp matches ISO 8601 format
     // ISO 8601 format: YYYY-MM-DDTHH:mm:ss.sssZ or similar
-    const iso8601Regex =
-      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/;
+    const iso8601Regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/;
     expect(lastSeen).toMatch(iso8601Regex);
 
     // Verify timestamp can be parsed by JavaScript Date
@@ -112,8 +111,7 @@ describe("TC-204: Timestamp format is valid and parseable", () => {
     expect(typeof lastScan).toBe("string");
 
     // Both should match ISO 8601 format
-    const iso8601Regex =
-      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/;
+    const iso8601Regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/;
     expect(lastSeen).toMatch(iso8601Regex);
     expect(lastScan).toMatch(iso8601Regex);
 

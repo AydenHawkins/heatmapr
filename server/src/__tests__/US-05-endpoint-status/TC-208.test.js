@@ -59,7 +59,7 @@ describe("TC-208: First status message from new endpoint", () => {
     // lastSeen should be null or undefined initially
     expect(
       initialResponse.body.lastSeen === null ||
-        initialResponse.body.lastSeen === undefined
+        initialResponse.body.lastSeen === undefined,
     ).toBe(true);
 
     // ACTION 1: Send first status message from endpoint-NEW
@@ -138,7 +138,7 @@ describe("TC-208: First status message from new endpoint", () => {
 
     // Find endpoint-NEW in the response
     const endpointNEWStatus = response.body.find(
-      (ep) => ep.id === endpointNEW.id
+      (ep) => ep.id === endpointNEW.id,
     );
     expect(endpointNEWStatus).toBeDefined();
     expect(endpointNEWStatus).toHaveProperty("name", "endpoint-NEW");

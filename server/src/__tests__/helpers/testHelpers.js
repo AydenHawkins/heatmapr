@@ -27,7 +27,7 @@ function createTestApp() {
   // Serve uploaded floorplan images
   app.use(
     "/uploads",
-    express.static(path.join(__dirname, "../../../public/uploads"))
+    express.static(path.join(__dirname, "../../../public/uploads")),
   );
 
   // API Routes

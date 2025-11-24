@@ -209,8 +209,6 @@ describe("TC-210: Endpoint at boundary of online/offline threshold", () => {
     expect(lastSeenDate.getTime()).toBe(boundaryTime.getTime());
 
     // Verify millisecond precision is maintained
-    expect(lastSeenDate.getMilliseconds()).toBe(
-      boundaryTime.getMilliseconds()
-    );
+    expect(lastSeenDate.getMilliseconds()).toBe(boundaryTime.getMilliseconds());
   });
 });

@@ -12,65 +12,65 @@
 
 const { makeRequest } = require("../helpers/testHelpers");
 const {
-    createTestUser,
-    createTestEndpoint,
-    cleanupTestData,
-    updateEndpointStatus,
+  createTestUser,
+  createTestEndpoint,
+  cleanupTestData,
+  updateEndpointStatus,
 } = require("../helpers/dbHelpers");
 
 describe("TC-200: Query returns online status for active endpoint", () => {
-    let testUser;
-    let endpointA;
+  let testUser;
+  let endpointA;
 
-    // Setup: Create test data before each test
-    beforeEach(async () => {
-        // Clean up any existing test data
-        await cleanupTestData();
+  // Setup: Create test data before each test
+  beforeEach(async () => {
+    // Clean up any existing test data
+    await cleanupTestData();
 
-        // Create a test user
-        testUser = await createTestUser({
-            email: "operator@example.com",
-        });
-
-        // Create endpoint-A
-        endpointA = await createTestEndpoint(testUser.id, {
-            name: "endpoint-A",
-            isActive: true,
-        });
+    // Create a test user
+    testUser = await createTestUser({
+      email: "operator@example.com",
     });
 
-    // Teardown: Clean up test data after each test
-    afterEach(async () => {
-        await cleanupTestData();
+    // Create endpoint-A
+    endpointA = await createTestEndpoint(testUser.id, {
+      name: "endpoint-A",
+      isActive: true,
+    });
+  });
+
+  // Teardown: Clean up test data after each test
+  afterEach(async () => {
+    await cleanupTestData();
+  });
+
+  test("should return online status when endpoint has sent recent status message", async () => {
+    // PRECONDITION: Endpoint "endpoint-A" has sent a status message recently
+    const recentTimestamp = new Date();
+    await updateEndpointStatus(endpointA.id, {
+      isOnline: true,
+      lastSeen: recentTimestamp,
     });
 
-    test("should return online status when endpoint has sent recent status message", async () => {
-        // PRECONDITION: Endpoint "endpoint-A" has sent a status message recently
-        const recentTimestamp = new Date();
-        await updateEndpointStatus(endpointA.id, {
-            isOnline: true,
-            lastSeen: recentTimestamp,
-        });
+    // ACTION: Query the server for endpoint-A's status
+    const response = await makeRequest()
+      .get(`/api/endpoints/status?id=${endpointA.id}`)
+      .expect(200)
+      .expect("Content-Type", /json/);
 
-        // ACTION: Query the server for endpoint-A's status
-        const response = await makeRequest()
-            .get(`/api/endpoints/status?id=${endpointA.id}`)
-            .expect(200)
-            .expect("Content-Type", /json/);
+    // EXPECTED RESULT: Response contains endpoint-A with status "online" and a valid last timestamp
+    expect(response.body).toHaveProperty("id", endpointA.id);
+    expect(response.body).toHaveProperty("name", "endpoint-A");
+    expect(response.body).toHaveProperty("isOnline", true);
+    expect(response.body).toHaveProperty("lastSeen");
 
-        // EXPECTED RESULT: Response contains endpoint-A with status "online" and a valid last timestamp
-        expect(response.body).toHaveProperty("id", endpointA.id);
-        expect(response.body).toHaveProperty("name", "endpoint-A");
-        expect(response.body).toHaveProperty("isOnline", true);
-        expect(response.body).toHaveProperty("lastSeen");
+    // Validate that lastSeen is a valid timestamp
+    const lastSeenDate = new Date(response.body.lastSeen);
+    expect(lastSeenDate).toBeInstanceOf(Date);
+    expect(lastSeenDate.getTime()).not.toBeNaN();
 
-        // Validate that lastSeen is a valid timestamp
-        const lastSeenDate = new Date(response.body.lastSeen);
-        expect(lastSeenDate).toBeInstanceOf(Date);
-        expect(lastSeenDate.getTime()).not.toBeNaN();
-
-        // Validate that the timestamp is recent (within the last minute)
-        const timeDiff = Math.abs(new Date() - lastSeenDate);
-        expect(timeDiff).toBeLessThan(60000); // Less than 1 minute
-    });
+    // Validate that the timestamp is recent (within the last minute)
+    const timeDiff = Math.abs(new Date() - lastSeenDate);
+    expect(timeDiff).toBeLessThan(60000); // Less than 1 minute
+  });
 });
