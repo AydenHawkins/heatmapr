@@ -41,9 +41,10 @@ class Logger:
         with self.lock:
             self.buffer.append(reading)
             if len(self.buffer) >= self.max_batch_size:
-                self._flush_locked()
+                self.flush_locked()
 
-    def _flush_locked(self):
+    def flush_locked(self):
+        """ONLY TO BE CALLED FROM TESTING"""
         if not self.buffer:
             return
         try:
@@ -73,7 +74,7 @@ class Logger:
         while not self._stop_event.is_set():
             time.sleep(self.flush_interval)
             with self.lock:
-                self._flush_locked()
+                self.flush_locked()
 
     def stop(self):
         """Stops threads of execution and logs final
@@ -88,4 +89,4 @@ class Logger:
         self._stop_event.set()
         self._thread.join()
         with self.lock:
-            self._flush_locked()
+            self.flush_locked()

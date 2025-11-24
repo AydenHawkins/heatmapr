@@ -2,7 +2,7 @@
 that the endpoint is alive"""
 
 import json
-from authentication import make_request
+from endpoint.authentication import make_request
 
 
 def send_heartbeat():
