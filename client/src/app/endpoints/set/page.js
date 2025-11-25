@@ -36,7 +36,8 @@ export default function PositionEndpoints() {
     }
   }, [router, token]);
 
-  const { activeFloorplan, isLoading: floorplanLoading } = useActiveFloorplan(token);
+  const { activeFloorplan, isLoading: floorplanLoading } =
+    useActiveFloorplan(token);
 
   // Fetch endpoints
   useEffect(() => {
@@ -48,7 +49,9 @@ export default function PositionEndpoints() {
         console.log("Loaded endpoints:", data);
         console.log(
           "Endpoints with display coords:",
-          data.filter((ep) => ep.displayPixelX != null && ep.displayPixelY != null)
+          data.filter(
+            (ep) => ep.displayPixelX != null && ep.displayPixelY != null,
+          ),
         );
         setEndpoints(data);
       } catch (error) {
@@ -127,8 +130,8 @@ export default function PositionEndpoints() {
       // Update endpoints list
       setEndpoints(
         endpoints.map((ep) =>
-          ep.id === updatedEndpoint.id ? updatedEndpoint : ep
-        )
+          ep.id === updatedEndpoint.id ? updatedEndpoint : ep,
+        ),
       );
 
       setSelectedEndpoint(updatedEndpoint);

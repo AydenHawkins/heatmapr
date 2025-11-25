@@ -64,7 +64,9 @@ class Trilateration {
 
     const readings = [];
 
-    console.log(`Looking for readings for ${mac}, cutoffTime: ${cutoffTime.toISOString()}`);
+    console.log(
+      `Looking for readings for ${mac}, cutoffTime: ${cutoffTime.toISOString()}`,
+    );
 
     for (const endpoint of endpoints) {
       // Determine if we should use this endpoint's data
@@ -82,7 +84,9 @@ class Trilateration {
         }
       }
 
-      console.log(`Endpoint ${endpoint.name}: isOnline=${endpoint.isOnline}, lastScan=${endpoint.lastScan?.toISOString()}, useEndpoint=${useEndpoint}`);
+      console.log(
+        `Endpoint ${endpoint.name}: isOnline=${endpoint.isOnline}, lastScan=${endpoint.lastScan?.toISOString()}, useEndpoint=${useEndpoint}`,
+      );
 
       if (!useEndpoint) continue;
 
@@ -104,7 +108,9 @@ class Trilateration {
       });
 
       if (reading) {
-        console.log(`Found reading from ${endpoint.name} for ${mac}: rssi=${reading.rssi}, localTime=${reading.localTime?.toISOString()}`);
+        console.log(
+          `Found reading from ${endpoint.name} for ${mac}: rssi=${reading.rssi}, localTime=${reading.localTime?.toISOString()}`,
+        );
         readings.push({
           endpointId: endpoint.id,
           endpointName: endpoint.name,

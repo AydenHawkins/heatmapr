@@ -214,10 +214,16 @@ class EndpointController {
         allowedFields.z = req.body.z === null ? null : parseFloat(req.body.z);
       }
       if (req.body.displayPixelX !== undefined) {
-        allowedFields.displayPixelX = req.body.displayPixelX === null ? null : parseFloat(req.body.displayPixelX);
+        allowedFields.displayPixelX =
+          req.body.displayPixelX === null
+            ? null
+            : parseFloat(req.body.displayPixelX);
       }
       if (req.body.displayPixelY !== undefined) {
-        allowedFields.displayPixelY = req.body.displayPixelY === null ? null : parseFloat(req.body.displayPixelY);
+        allowedFields.displayPixelY =
+          req.body.displayPixelY === null
+            ? null
+            : parseFloat(req.body.displayPixelY);
       }
       if (req.body.isActive !== undefined)
         allowedFields.isActive = req.body.isActive;
