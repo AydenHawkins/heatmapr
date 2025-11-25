@@ -10,10 +10,20 @@ import FloorplanPanel from "@/app/components/floorplan/FloorplanPanel";
 
 export default function HeatmapPage() {
   const router = useRouter();
-  const [token, setToken] = useState(() => Cookies.get("ID") || null);
+  const [token, setToken] = useState(null);
+
+  // Read token from cookies on client side only
+  useEffect(() => {
+    const cookieToken = Cookies.get("ID");
+    setToken(cookieToken || null);
+  }, []);
 
   // Auth guard
   useEffect(() => {
+    if (token === null) {
+      // Wait for token to be read from cookies before redirecting
+      return;
+    }
     if (!token) {
       router.replace("/login");
     }

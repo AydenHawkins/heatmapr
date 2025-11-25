@@ -196,30 +196,52 @@ class EndpointController {
         return res.status(400).json({ error: "Invalid endpoint ID" });
       }
 
+      console.log("Update endpoint request body:", req.body);
+
       // Whitelist: only allow specific fields to be updated
       const allowedFields = {};
 
       if (req.body.name !== undefined) allowedFields.name = req.body.name;
-      if (req.body.x !== undefined) allowedFields.x = parseFloat(req.body.x);
-      if (req.body.y !== undefined) allowedFields.y = parseFloat(req.body.y);
-      if (req.body.z !== undefined) allowedFields.z = parseFloat(req.body.z);
+
+      // Handle coordinates - allow null or valid numbers
+      if (req.body.x !== undefined) {
+        allowedFields.x = req.body.x === null ? null : parseFloat(req.body.x);
+      }
+      if (req.body.y !== undefined) {
+        allowedFields.y = req.body.y === null ? null : parseFloat(req.body.y);
+      }
+      if (req.body.z !== undefined) {
+        allowedFields.z = req.body.z === null ? null : parseFloat(req.body.z);
+      }
+      if (req.body.displayPixelX !== undefined) {
+        allowedFields.displayPixelX = req.body.displayPixelX === null ? null : parseFloat(req.body.displayPixelX);
+      }
+      if (req.body.displayPixelY !== undefined) {
+        allowedFields.displayPixelY = req.body.displayPixelY === null ? null : parseFloat(req.body.displayPixelY);
+      }
       if (req.body.isActive !== undefined)
         allowedFields.isActive = req.body.isActive;
 
-      // Validate coordinates if provided
+      // Validate coordinates if provided (not null)
       if (
         allowedFields.x !== undefined &&
+        allowedFields.x !== null &&
         (isNaN(allowedFields.x) || allowedFields.x < 0)
       ) {
         return res.status(400).json({ error: "Invalid x coordinate" });
       }
       if (
         allowedFields.y !== undefined &&
+        allowedFields.y !== null &&
         (isNaN(allowedFields.y) || allowedFields.y < 0)
       ) {
         return res.status(400).json({ error: "Invalid y coordinate" });
       }
-      if (allowedFields.z !== undefined && isNaN(allowedFields.z)) {
+      if (
+        allowedFields.z !== undefined &&
+        allowedFields.z !== null &&
+        isNaN(allowedFields.z)
+      ) {
         return res.status(400).json({ error: "Invalid z coordinate" });
       }
 

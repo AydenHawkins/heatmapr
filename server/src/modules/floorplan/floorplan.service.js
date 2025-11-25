@@ -10,9 +10,11 @@ const sharp = require("sharp");
 class FloorPlanService {
   serializeFloorPlan(fp) {
     if (!fp) return fp;
+    // Return relative URL for Docker/Next.js proxy compatibility
+    // The client Next.js app will proxy /uploads to the server
     return {
       ...fp,
-      imageUrl: `${process.env.SERVER_PUBLIC_URL}${fp.imageUrl}`,
+      imageUrl: fp.imageUrl, // Already relative (e.g., "/uploads/floorplans/filename.png")
     };
   }
 

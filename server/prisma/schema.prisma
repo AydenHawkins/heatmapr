@@ -19,10 +19,17 @@ model Endpoint {
   apiKey   String  @unique
   isActive Boolean @default(true)
 
-  // Physical coordinates in meters
+  // Physical coordinates in meters (measured from walls)
+  // Used for calculations, trilateration, actual positioning
   x Float?
   y Float?
   z Float? @default(0.0)
+
+  // Visual display coordinates in pixels (user clicks on floorplan)
+  // Used only for rendering endpoint icons on the heatmap
+  // Handles image whitespace/padding automatically
+  displayPixelX Float?
+  displayPixelY Float?
 
   // Status tracking
   lastSeen DateTime?
