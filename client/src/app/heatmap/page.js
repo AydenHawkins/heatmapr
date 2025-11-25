@@ -19,7 +19,8 @@ export default function HeatmapPage() {
         }
     }, [router, token]);
 
-    const { activeFloorplan, isLoading, error, reload } = useActiveFloorplan(token);
+    const { activeFloorplan, isLoading, error, reload } =
+        useActiveFloorplan(token);
     const {
         endpoints,
         isLoading: endpointsLoading,
@@ -39,10 +40,7 @@ export default function HeatmapPage() {
         endpoints,
     });
 
-    const imagePath =
-        activeFloorplan && activeFloorplan.imageUrl
-            ? `http://server:4000${activeFloorplan.imageUrl}`
-            : null;
+    const imagePath = activeFloorplan?.imageUrl ?? null;
 
     if (!token) {
         // Don’t render app UI for unauthenticated users

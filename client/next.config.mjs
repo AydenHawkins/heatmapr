@@ -4,7 +4,7 @@ const nextConfig = {
         remotePatterns: [
             {
                 protocol: "http",
-                hostname: "server",
+                hostname: "localhost",
                 port: "4000",
                 pathname: "/uploads/**",
             },
