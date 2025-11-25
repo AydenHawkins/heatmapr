@@ -100,7 +100,7 @@ test.describe('US-21 Floorplan configuration error handling', () => {
         await page.locator(selectors.widthInput).fill('10');
         await page.locator(selectors.heightInput).fill('8');
         // Upload a .txt file instead of an image
-        await page.locator(selectors.fileInput).setInputFiles('./public/unsupported_file.txt');
+        await page.locator(selectors.fileInput).setInputFiles('../public/unsupported_file.txt');
         await page.locator(selectors.isActiveCheckbox).click({ force: true });
         await page.locator(selectors.submitButton).click();
 
