@@ -1,0 +1,48 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - button "Go back" [ref=e5]: ←
+      - generic [ref=e6]:
+        - img "Heatmappr logo" [ref=e7]
+        - heading "Heatmappr" [level=1] [ref=e8]
+      - button "Settings" [ref=e10]:
+        - generic [ref=e11]: ⚙️
+        - generic [ref=e12]: Settings
+    - main [ref=e13]:
+      - main [ref=e14]:
+        - generic [ref=e15]:
+          - generic [ref=e16]:
+            - heading "Upload Floorplan" [level=1] [ref=e17]
+            - paragraph [ref=e18]: Select a floorplan image and provide any known physical dimensions.
+          - generic [ref=e19]:
+            - generic [ref=e20]:
+              - generic [ref=e21]: Floorplan Name
+              - textbox "e.g., Third Floor West Wing" [ref=e22]: test floorplan
+            - generic [ref=e23]:
+              - generic [ref=e24]:
+                - generic [ref=e25]: Width (meters)
+                - spinbutton [ref=e26]: "10"
+              - generic [ref=e27]:
+                - generic [ref=e28]: Height (meters)
+                - spinbutton [active] [ref=e29]: "8"
+            - generic [ref=e30]:
+              - generic [ref=e31]: Floorplan Image
+              - button "Choose File" [ref=e32]
+              - paragraph [ref=e33]: "Supported formats: PNG, JPG. A top-down architectural floorplan works best."
+            - generic [ref=e34]:
+              - generic [ref=e35]:
+                - paragraph [ref=e36]: Set as active floorplan
+                - paragraph [ref=e37]: Activating this floorplan will deactivate any currently active one.
+              - checkbox [ref=e39]
+            - generic [ref=e42]:
+              - button "Cancel" [ref=e43]
+              - button "Upload Floorplan" [ref=e44]
+    - contentinfo [ref=e45]:
+      - generic [ref=e46]: © 2025 Heatmappr — Indoor Positioning System
+  - button "Open Next.js Dev Tools" [ref=e52] [cursor=pointer]:
+    - img [ref=e53]
+  - alert [ref=e56]
+```
