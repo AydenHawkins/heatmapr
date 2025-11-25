@@ -70,6 +70,7 @@ export default function FloorplanViewer({
         priority
       />
       <div
+        data-testid="heatmap-overlay"
         ref={overlayRef}
         className="absolute inset-0 pointer-events-none z-10"
       />
