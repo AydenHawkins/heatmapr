@@ -8,6 +8,16 @@ const sharp = require("sharp");
  * Handles floor plan creation, updates, and coordinate calculations
  */
 class FloorPlanService {
+  serializeFloorPlan(fp) {
+    if (!fp) return fp;
+    // Return relative URL for Docker/Next.js proxy compatibility
+    // The client Next.js app will proxy /uploads to the server
+    return {
+      ...fp,
+      imageUrl: fp.imageUrl, // Already relative (e.g., "/uploads/floorplans/filename.png")
+    };
+  }
+
   /**
    * Create a new floor plan with uploaded image
    * @param {string} userId - User ID who is uploading the floor plan
@@ -58,7 +68,7 @@ class FloorPlanService {
       isActive: false,
     });
 
-    return floorPlan;
+    return this.serializeFloorPlan(floorPlan);
   }
 
   /**
@@ -137,7 +147,7 @@ class FloorPlanService {
       floorPlan.isActive = true;
     }
 
-    return floorPlan;
+    return this.serializeFloorPlan(floorPlan);
   }
 
   /**
@@ -145,7 +155,8 @@ class FloorPlanService {
    * @returns {Promise<Object|null>} Active floor plan or null
    */
   async getActiveFloorPlan() {
-    return await floorPlanRepository.findFirst({ isActive: true });
+    const fp = await floorPlanRepository.findFirst({ isActive: true });
+    return this.serializeFloorPlan(fp);
   }
 
   /**
@@ -153,9 +164,11 @@ class FloorPlanService {
    * @returns {Promise<Array>} List of floor plans
    */
   async getAllFloorPlans() {
-    return await floorPlanRepository.findAll({
-      orderBy: { createdAt: "desc" },
-    });
+    return (
+      await floorPlanRepository.findAll({
+        orderBy: { createdAt: "desc" },
+      })
+    ).map(this.serializeFloorPlan);
   }
 
   /**
@@ -164,7 +177,8 @@ class FloorPlanService {
    * @returns {Promise<Object|null>} Floor plan or null
    */
   async getFloorPlanById(id) {
-    return await floorPlanRepository.findById(id);
+    const fp = await floorPlanRepository.findById(id);
+    return this.serializeFloorPlan(fp);
   }
 
   /**

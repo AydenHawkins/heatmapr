@@ -11,145 +11,161 @@ import h337 from "heatmap.js";
 import { fetchHeatmapData } from "@/lib/heatmapApi";
 
 export default function useHeatmapRenderer({
-    wrapperRef,
-    overlayRef,
-    naturalSize,
-    token,
-    activeFloorplan,
-    endpoints = [],
+  wrapperRef,
+  overlayRef,
+  naturalSize,
+  token,
+  activeFloorplan,
+  endpoints = [],
 }) {
-    const renderHeatmap = useCallback(async () => {
-        const overlay = overlayRef.current;
-        const wrapper = wrapperRef.current;
+  const renderHeatmap = useCallback(async () => {
+    const overlay = overlayRef.current;
+    const wrapper = wrapperRef.current;
 
-        if (!overlay || !wrapper || !naturalSize || !token || !activeFloorplan) return;
+    if (!overlay || !wrapper || !naturalSize || !token || !activeFloorplan)
+      return;
 
-        const points = await fetchHeatmapData(token);
+    const points = await fetchHeatmapData(token);
 
-        const widthMeters = activeFloorplan.widthMeters;
-        const heightMeters = activeFloorplan.heightMeters;
+    const widthMeters = activeFloorplan.widthMeters;
+    const heightMeters = activeFloorplan.heightMeters;
 
-        const normalizedPoints = points.map((p) => ({
-            x: p.x / widthMeters,
-            y: p.y / heightMeters,
-            value: 6,
-        }));
+    const normalizedPoints = points.map((p) => ({
+      x: p.x / widthMeters,
+      y: p.y / heightMeters,
+      value: 6,
+    }));
 
-        const wrapRect = wrapper.getBoundingClientRect();
-        const wrapperW = Math.round(wrapRect.width);
-        const wrapperH = Math.round(wrapRect.height);
+    const wrapRect = wrapper.getBoundingClientRect();
+    const wrapperW = Math.round(wrapRect.width);
+    const wrapperH = Math.round(wrapRect.height);
 
-        if (!wrapperW || !wrapperH) {
-            requestAnimationFrame(() => renderHeatmap());
-            return;
-        }
+    if (!wrapperW || !wrapperH) {
+      requestAnimationFrame(() => renderHeatmap());
+      return;
+    }
 
-        const imgAspect = naturalSize.width / naturalSize.height;
-        const wrapAspect = wrapperW / wrapperH || 1;
+    const imgAspect = naturalSize.width / naturalSize.height;
+    const wrapAspect = wrapperW / wrapperH || 1;
 
-        let imageW, imageH, offsetX, offsetY;
+    let imageW, imageH, offsetX, offsetY;
 
-        if (wrapAspect > imgAspect) {
-            imageH = wrapperH;
-            imageW = Math.round(imageH * imgAspect);
-            offsetX = Math.round((wrapperW - imageW) / 2);
-            offsetY = 0;
+    if (wrapAspect > imgAspect) {
+      imageH = wrapperH;
+      imageW = Math.round(imageH * imgAspect);
+      offsetX = Math.round((wrapperW - imageW) / 2);
+      offsetY = 0;
+    } else {
+      imageW = wrapperW;
+      imageH = Math.round(imageW / imgAspect);
+      offsetX = 0;
+      offsetY = Math.round((wrapperH - imageH) / 2);
+    }
+
+    if (imageW <= 0 || imageH <= 0) {
+      requestAnimationFrame(() => renderHeatmap());
+      return;
+    }
+
+    overlay.style.position = "absolute";
+    overlay.style.left = `${offsetX}px`;
+    overlay.style.top = `${offsetY}px`;
+    overlay.style.width = `${imageW}px`;
+    overlay.style.height = `${imageH}px`;
+
+    overlay.innerHTML = "";
+
+    const heatmapInstance = h337.create({
+      container: overlay,
+      radius: Math.max(40, Math.round(Math.min(imageW, imageH) * 0.15)), // Much larger radius - 15% of image size
+      maxOpacity: 0.75,
+      minOpacity: 0.0,
+      blur: 0.9, // More blur for larger spread
+    });
+
+    const data = {
+      max: 10,
+      data: normalizedPoints.map((p) => ({
+        x: Math.round(Math.min(Math.max(0, p.x * imageW), imageW - 1)),
+        y: Math.round(Math.min(Math.max(0, p.y * imageH), imageH - 1)),
+        value: p.value,
+      })),
+    };
+
+    console.log("heatmap.setData", { data, imageW, imageH });
+
+    try {
+      heatmapInstance.setData(data);
+    } catch (err) {
+      console.error("heatmap.setData error", { err, imageW, imageH, data });
+      setTimeout(() => renderHeatmap(), 50);
+    }
+    // --- Endpoint markers (Pis) ---
+    if (Array.isArray(endpoints) && endpoints.length > 0) {
+      endpoints.forEach((ep) => {
+        let markerX, markerY;
+
+        // Use visual display coordinates if available (user clicked on floorplan)
+        if (
+          typeof ep.displayPixelX === "number" &&
+          typeof ep.displayPixelY === "number"
+        ) {
+          // Scale from natural image size to rendered image size
+          const scaleX = imageW / naturalSize.width;
+          const scaleY = imageH / naturalSize.height;
+          markerX = ep.displayPixelX * scaleX;
+          markerY = ep.displayPixelY * scaleY;
+        } else if (
+          typeof ep.x === "number" &&
+          typeof ep.y === "number" &&
+          widthMeters > 0 &&
+          heightMeters > 0
+        ) {
+          // Fall back to calculating from physical coordinates
+          const xNorm = ep.x / widthMeters;
+          const yNorm = ep.y / heightMeters;
+          markerX = xNorm * imageW;
+          markerY = yNorm * imageH;
         } else {
-            imageW = wrapperW;
-            imageH = Math.round(imageW / imgAspect);
-            offsetX = 0;
-            offsetY = Math.round((wrapperH - imageH) / 2);
+          // Skip this endpoint if no positioning data
+          return;
         }
 
-        if (imageW <= 0 || imageH <= 0) {
-            requestAnimationFrame(() => renderHeatmap());
-            return;
-        }
+        const isActive = ep.isActive === true;
+        const markerColor = isActive ? "#1d4ed8" : "#dc2626";
 
-        overlay.style.position = "absolute";
-        overlay.style.left = `${offsetX}px`;
-        overlay.style.top = `${offsetY}px`;
-        overlay.style.width = `${imageW}px`;
-        overlay.style.height = `${imageH}px`;
+        const marker = document.createElement("div");
+        marker.style.position = "absolute";
+        marker.style.width = "14px";
+        marker.style.height = "14px";
+        marker.style.borderRadius = "9999px";
+        marker.style.backgroundColor = markerColor;
+        marker.style.border = "2px solid white";
+        marker.style.transform = "translate(-50%, -50%)";
+        marker.style.left = `${markerX}px`;
+        marker.style.top = `${markerY}px`;
+        marker.title = ep.name || "Endpoint";
 
-        overlay.innerHTML = "";
+        overlay.appendChild(marker);
+      });
+    }
+  }, [overlayRef, wrapperRef, naturalSize, token, activeFloorplan, endpoints]);
 
-        const heatmapInstance = h337.create({
-            container: overlay,
-            radius: Math.max(8, Math.round(Math.min(imageW, imageH) * 0.03)),
-            maxOpacity: 0.6,
-            minOpacity: 0.0,
-            blur: 0.75,
-        });
+  useEffect(() => {
+    if (!naturalSize || !token) return;
 
-        const data = {
-            max: 10,
-            data: normalizedPoints.map((p) => ({
-                x: Math.round(Math.min(Math.max(0, p.x * imageW), imageW - 1)),
-                y: Math.round(Math.min(Math.max(0, p.y * imageH), imageH - 1)),
-                value: p.value,
-            })),
-        };
+    renderHeatmap();
 
-        console.log("heatmap.setData", { data, imageW, imageH });
+    let t = null;
+    const onResize = () => {
+      clearTimeout(t);
+      t = setTimeout(() => renderHeatmap(), 150);
+    };
 
-        try {
-            heatmapInstance.setData(data);
-        } catch (err) {
-            console.error("heatmap.setData error", { err, imageW, imageH, data });
-            setTimeout(() => renderHeatmap(), 50);
-        }
-        // --- Endpoint markers (Pis) ---
-        if (Array.isArray(endpoints) && endpoints.length > 0) {
-            endpoints.forEach((ep) => {
-                if (
-                    typeof ep.x !== "number" ||
-                    typeof ep.y !== "number"
-                ) {
-                    return;
-                }
-
-                const xNorm = ep.x / widthMeters;
-                const yNorm = ep.y / heightMeters;
-
-                const markerX = xNorm * imageW;
-                const markerY = yNorm * imageH;
-
-                const isActive = ep.isActive === true;
-                const markerColor = isActive ? "#1d4ed8" : "#dc2626";
-
-                const marker = document.createElement("div");
-                marker.style.position = "absolute";
-                marker.style.width = "14px";
-                marker.style.height = "14px";
-                marker.style.borderRadius = "9999px";
-                marker.style.backgroundColor = markerColor;
-                marker.style.border = "2px solid white";
-                marker.style.transform = "translate(-50%, -50%)";
-                marker.style.left = `${markerX}px`;
-                marker.style.top = `${markerY}px`;
-                marker.title = ep.name || "Endpoint";
-
-                overlay.appendChild(marker);
-            });
-        }
-    }, [overlayRef, wrapperRef, naturalSize, token, activeFloorplan, endpoints]);
-
-    useEffect(() => {
-        if (!naturalSize || !token) return;
-
-        renderHeatmap();
-
-        let t = null;
-        const onResize = () => {
-            clearTimeout(t);
-            t = setTimeout(() => renderHeatmap(), 150);
-        };
-
-        window.addEventListener("resize", onResize);
-        return () => {
-            window.removeEventListener("resize", onResize);
-            clearTimeout(t);
-        };
-    }, [renderHeatmap, naturalSize, token, activeFloorplan]);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      clearTimeout(t);
+    };
+  }, [renderHeatmap, naturalSize, token, activeFloorplan]);
 }

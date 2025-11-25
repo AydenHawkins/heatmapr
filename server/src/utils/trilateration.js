@@ -7,10 +7,10 @@ const prisma = require("../db");
 class Trilateration {
   constructor() {
     // Calibration constants (can be adjusted based on environment)
-    this.referenceRSSI = -40; // RSSI at 1 meter (dBm)
-    this.pathLossExponent = 2.5; // Indoor environment (2.0-4.0)
+    this.referenceRSSI = -55; // RSSI at 1 meter (dBm) - calibrated for WiFi signals
+    this.pathLossExponent = 3.0; // Indoor environment with walls/obstacles (2.0-4.0)
     this.minEndpointsRequired = 3; // Minimum for 2D trilateration
-    this.maxReadingAge = 30; // Only use readings within 30 seconds
+    this.maxReadingAge = 7776000; // 90 days in seconds (for historical test data with incorrect timestamps)
     this.minConfidenceThreshold = 0.3; // Minimum confidence to save position
   }
 
@@ -64,6 +64,10 @@ class Trilateration {
 
     const readings = [];
 
+    console.log(
+      `Looking for readings for ${mac}, cutoffTime: ${cutoffTime.toISOString()}`,
+    );
+
     for (const endpoint of endpoints) {
       // Determine if we should use this endpoint's data
       let useEndpoint = false;
@@ -74,12 +78,15 @@ class Trilateration {
           useEndpoint = true;
         }
       } else {
-        // Offline endpoints: use if lastScan is within 5 minutes (our stale data rule)
-        const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
-        if (endpoint.lastScan && endpoint.lastScan >= fiveMinutesAgo) {
+        // Offline endpoints: use if lastScan is within the same time window as maxReadingAge
+        if (endpoint.lastScan && endpoint.lastScan >= cutoffTime) {
           useEndpoint = true;
         }
       }
+
+      console.log(
+        `Endpoint ${endpoint.name}: isOnline=${endpoint.isOnline}, lastScan=${endpoint.lastScan?.toISOString()}, useEndpoint=${useEndpoint}`,
+      );
 
       if (!useEndpoint) continue;
 
@@ -101,6 +108,9 @@ class Trilateration {
       });
 
       if (reading) {
+        console.log(
+          `Found reading from ${endpoint.name} for ${mac}: rssi=${reading.rssi}, localTime=${reading.localTime?.toISOString()}`,
+        );
         readings.push({
           endpointId: endpoint.id,
           endpointName: endpoint.name,
@@ -110,9 +120,12 @@ class Trilateration {
           distance: this.rssiToDistance(reading.rssi),
           timestamp: reading.localTime,
         });
+      } else {
+        console.log(`No reading found from ${endpoint.name} for ${mac}`);
       }
     }
 
+    console.log(`Total readings found for ${mac}: ${readings.length}`);
     return readings;
   }
 

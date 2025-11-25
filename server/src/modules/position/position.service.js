@@ -1,4 +1,5 @@
 const positionRepository = require("./position.repository");
+const prisma = require("../../db");
 
 /**
  * Service for querying device positions
@@ -13,6 +14,12 @@ class PositionService {
    */
   async getLatestPositions(withinSeconds = 60, minConfidence = 0.3) {
     const cutoffTime = new Date(Date.now() - withinSeconds * 1000);
+
+    // Get active floorplan dimensions for bounds checking
+    const floorplan = await prisma.floorPlan.findFirst({
+      where: { isActive: true },
+      select: { widthMeters: true, heightMeters: true },
+    });
 
     // Get all unique MAC addresses with recent positions
     const devices = await positionRepository.findMany({
@@ -43,7 +50,17 @@ class PositionService {
         // Calculate confidence based on endpoint count
         const confidence = Math.min(1.0, position.endpointIds.length / 4);
 
-        if (confidence >= minConfidence) {
+        // Filter out positions outside floorplan bounds
+        // Apply a small margin (5%) to account for whitespace in the image
+        const margin = 0.05;
+        const inBounds = floorplan
+          ? position.x >= floorplan.widthMeters * margin &&
+            position.x <= floorplan.widthMeters * (1 - margin) &&
+            position.y >= floorplan.heightMeters * margin &&
+            position.y <= floorplan.heightMeters * (1 - margin)
+          : true; // If no floorplan, include all positions
+
+        if (confidence >= minConfidence && inBounds) {
           positions.push({
             ...position,
             confidence,
