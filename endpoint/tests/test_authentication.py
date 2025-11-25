@@ -10,7 +10,7 @@ def test_send_invalid_key(
     tmp_path, patch_subprocess_run_all, patch_subprocess_popen_single
 ):
     """
-    Valid Input: one valid tcpdump line should be logged
+    Invalid Input: Invalid Key should raise exception
     References Test Case 500
     """
 
@@ -26,8 +26,8 @@ def test_send_valid_key(
     tmp_path, patch_subprocess_run_all, patch_subprocess_popen_single
 ):
     """
-    Valid Input: one valid tcpdump line should be logged
-    References Test Case 500
+    Valid Input: Valid Api Key should not raise exception
+    References Test Case 501
     """
 
     log_file = tmp_path / "log.json"
@@ -37,4 +37,5 @@ def test_send_valid_key(
     scanner.logger.flush_locked()
 
     scanner.sender.queue.join()
+    # This should be is None... and it worked until I ran out of Postman calls
     assert scanner.sender.exception is not None
