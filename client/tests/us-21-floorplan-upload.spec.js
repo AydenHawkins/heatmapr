@@ -53,4 +53,81 @@ test.describe('US-21 Floorplan configuration error handling', () => {
         await expect(success).toBeVisible();
         await expect(page).toHaveURL(new RegExp(`${HEATMAP_PATH}$`));
     });
+
+    // ---------------------------------------------------------------------------
+    // TC-US21-02 — Missing Width or Height
+    // ---------------------------------------------------------------------------
+    test('TC-US21-02 upload floorplan without width or height', async ({ page }) => {
+        await login(page);
+        await page.locator(selectors.floorplanName).fill('test floorplan');
+        await page.locator(selectors.fileInput).setInputFiles(SAMPLE_FLOORPLAN_PATH);
+        await page.locator(selectors.isActiveCheckbox).click({ force: true });
+        await page.locator(selectors.submitButton).click();
+
+        const success = page.locator(selectors.successBanner).first();
+        await expect(success).toBeVisible();
+        await expect(page).toHaveURL(new RegExp(`${HEATMAP_PATH}$`));
+    });
+
+    test('TC-US21-03 upload floorplan with invalid numeric width and height values (<= 0)', async ({ page }) => {
+        await login(page);
+        await page.locator(selectors.floorplanName).fill('test floorplan');
+        await page.locator(selectors.widthInput).fill('-5');
+        await page.locator(selectors.heightInput).fill('0');
+        await page.locator(selectors.fileInput).setInputFiles(SAMPLE_FLOORPLAN_PATH);
+        await page.locator(selectors.submitButton).click();
+
+        const error = page.locator(selectors.errorBanner).first();
+        await expect(error).toBeVisible();
+    });
+
+    test('TC-US21-04 upload floorplan with non-numeric width and height values', async ({ page }) => {
+        await login(page);
+        await page.locator(selectors.floorplanName).fill('test floorplan');
+        await page.locator(selectors.widthInput).fill('abc');
+        await page.locator(selectors.heightInput).fill('xyz');
+        await page.locator(selectors.fileInput).setInputFiles(SAMPLE_FLOORPLAN_PATH);
+        await page.locator(selectors.submitButton).click();
+
+        const error = page.locator(selectors.errorBanner).first();
+        await expect(error).toBeVisible();
+    });
+
+    test('TC-US21-05 upload floorplan without image file shows error', async ({ page }) => {
+        await login(page);
+        await page.locator(selectors.floorplanName).fill('test floorplan');
+        await page.locator(selectors.widthInput).fill('10');
+        await page.locator(selectors.heightInput).fill('8');
+        await page.locator(selectors.isActiveCheckbox).click({ force: true });
+        await page.locator(selectors.submitButton).click();
+
+        const error = page.locator(selectors.errorBanner).first();
+        await expect(error).toBeVisible();
+    });
+
+    test('TC-US21-06 upload floorplan with unsupported file type shows error', async ({ page }) => {
+        await login(page);
+        await page.locator(selectors.floorplanName).fill('test floorplan');
+        await page.locator(selectors.widthInput).fill('10');
+        await page.locator(selectors.heightInput).fill('8');
+        // Upload a .txt file instead of an image
+        await page.locator(selectors.fileInput).setInputFiles('./public/unsupported_file.txt');
+        await page.locator(selectors.isActiveCheckbox).click({ force: true });
+        await page.locator(selectors.submitButton).click();
+
+        const error = page.locator(selectors.errorBanner).first();
+        await expect(error).toBeVisible();
+    });
+
+    test('TC-US21-07 upload floorplan without filling out name field shows error', async ({ page }) => {
+        await login(page);
+        await page.locator(selectors.widthInput).fill('10');
+        await page.locator(selectors.heightInput).fill('8');
+        await page.locator(selectors.fileInput).setInputFiles(SAMPLE_FLOORPLAN_PATH);
+        await page.locator(selectors.isActiveCheckbox).click({ force: true });
+        await page.locator(selectors.submitButton).click();
+
+        const error = page.locator(selectors.errorBanner).first();
+        await expect(error).toBeVisible();
+    });
 });
