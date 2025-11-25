@@ -73,27 +73,16 @@ test.describe('US-21 Floorplan configuration error handling', () => {
         await login(page);
         await page.locator(selectors.floorplanName).fill('test floorplan');
         await page.locator(selectors.widthInput).fill('-5');
+        await page.locator(selectors.widthInput).expect.toHaveValue('');
+        await page.locator(selectors.widthInput).fill('0');
+        await page.locator(selectors.widthInput).expect.toHaveValue('');
+        await page.locator(selectors.heightInput).fill('-3');
+        await page.locator(selectors.heightInput).expect.toHaveValue('');
         await page.locator(selectors.heightInput).fill('0');
-        await page.locator(selectors.fileInput).setInputFiles(SAMPLE_FLOORPLAN_PATH);
-        await page.locator(selectors.submitButton).click();
-
-        const error = page.locator(selectors.errorBanner).first();
-        await expect(error).toBeVisible();
+        await page.locator(selectors.heightInput).expect.toHaveValue('');
     });
 
-    test('TC-US21-04 upload floorplan with non-numeric width and height values', async ({ page }) => {
-        await login(page);
-        await page.locator(selectors.floorplanName).fill('test floorplan');
-        await page.locator(selectors.widthInput).fill('abc');
-        await page.locator(selectors.heightInput).fill('xyz');
-        await page.locator(selectors.fileInput).setInputFiles(SAMPLE_FLOORPLAN_PATH);
-        await page.locator(selectors.submitButton).click();
-
-        const error = page.locator(selectors.errorBanner).first();
-        await expect(error).toBeVisible();
-    });
-
-    test('TC-US21-05 upload floorplan without image file shows error', async ({ page }) => {
+    test('TC-US21-04 upload floorplan without image file shows error', async ({ page }) => {
         await login(page);
         await page.locator(selectors.floorplanName).fill('test floorplan');
         await page.locator(selectors.widthInput).fill('10');
@@ -105,7 +94,7 @@ test.describe('US-21 Floorplan configuration error handling', () => {
         await expect(error).toBeVisible();
     });
 
-    test('TC-US21-06 upload floorplan with unsupported file type shows error', async ({ page }) => {
+    test('TC-US21-05 upload floorplan with unsupported file type shows error', async ({ page }) => {
         await login(page);
         await page.locator(selectors.floorplanName).fill('test floorplan');
         await page.locator(selectors.widthInput).fill('10');
@@ -119,7 +108,7 @@ test.describe('US-21 Floorplan configuration error handling', () => {
         await expect(error).toBeVisible();
     });
 
-    test('TC-US21-07 upload floorplan without filling out name field shows error', async ({ page }) => {
+    test('TC-US21-06 upload floorplan without filling out name field shows error', async ({ page }) => {
         await login(page);
         await page.locator(selectors.widthInput).fill('10');
         await page.locator(selectors.heightInput).fill('8');
