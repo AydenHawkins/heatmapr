@@ -8,6 +8,12 @@ const nextConfig = {
         port: "4000",
         pathname: "/uploads/**",
       },
+      {
+        protocol: "http",
+        hostname: "server",
+        port: "4000",
+        pathname: "/uploads/**",
+      },
     ],
   },
 };

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { getApiBaseUrl } from "@/lib/config";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -20,7 +21,7 @@ export default function RegisterPage() {
       return;
     }
     try {
-      const response = await fetch("http://localhost:4000/api/users", {
+      const response = await fetch(`${getApiBaseUrl()}/api/users`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

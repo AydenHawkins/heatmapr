@@ -1,7 +1,8 @@
 // src/lib/endpointApi.js
+import { getApiBaseUrl } from "./config";
 
 export async function createEndpoint(token, endpoint) {
-  const res = await fetch("http://localhost:4000/api/endpoints", {
+  const res = await fetch(`${getApiBaseUrl()}/api/endpoints`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -25,7 +26,7 @@ export async function createEndpoint(token, endpoint) {
 }
 
 export async function fetchEndpointStatus(token) {
-  const res = await fetch("http://localhost:4000/api/endpoints/status", {
+  const res = await fetch(`${getApiBaseUrl()}/api/endpoints/status`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -48,7 +49,7 @@ export async function fetchEndpointStatus(token) {
 }
 
 export async function updateEndpoint(token, endpoint) {
-  const res = await fetch(`http://localhost:4000/api/endpoint/${endpoint.id}`, {
+  const res = await fetch(`${getApiBaseUrl()}/api/endpoint/${endpoint.id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
