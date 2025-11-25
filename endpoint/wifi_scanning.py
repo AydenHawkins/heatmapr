@@ -11,7 +11,7 @@ import json
 import sys
 import os
 import signal
-from authentication import send_data
+from endpoint.authentication import send_data
 
 PACKET_TIME = 0
 MAC_START = 3

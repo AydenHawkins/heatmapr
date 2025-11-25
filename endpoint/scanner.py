@@ -163,7 +163,6 @@ class Scanner:
             try:
                 for line in process.stdout:
                     parts = line.split()
-                    print(parts)
                     try:
                         packet_time = parts[0]
 
@@ -196,7 +195,6 @@ class Scanner:
                         }
                         self.sender.send(new_payload)
                         self.logger.log(new_reading)
-                        print(self.logger.buffer)
 
                     except (IndexError, ValueError):
                         continue

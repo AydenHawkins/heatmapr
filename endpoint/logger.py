@@ -54,7 +54,6 @@ class Logger:
                     if "readings" not in data:
                         data["readings"] = []
             except (FileNotFoundError, json.JSONDecodeError):
-                print("whoops no file")
                 data = {
                     "timestamp": datetime.now().strftime("%Y-%m-%d"),
                     "readings": [],

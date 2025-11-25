@@ -23,6 +23,7 @@ class DataSender:
         self.endpoint = endpoint
         self.queue = Queue()
         self.headers = {"x-api-key": self.api_key, "name": self.name}
+        self.exception = None
 
         worker = threading.Thread(target=self.worker, daemon=True)
         worker.start()
@@ -38,19 +39,19 @@ class DataSender:
         """
         while True:
             data = self.queue.get()  # this puts the thread to sleep if queue is empty
+            print("sending data")
             try:
                 response = requests.post(
                     self.endpoint, headers=self.headers, json=data, timeout=10
                 )
                 response.raise_for_status()
-            except requests.exceptions.HTTPError as errh:
-                print("HTTP Error:", errh)
-            except requests.exceptions.ConnectionError as errc:
-                print("Connection Error:", errc)
-            except requests.exceptions.Timeout as errt:
-                print("Timeout Error:", errt)
-            except requests.exceptions.RequestException as err:
-                print("Unexpected Exception:", err)
+            except (
+                requests.exceptions.HTTPError,
+                requests.exceptions.ConnectionError,
+                requests.exceptions.Timeout,
+                requests.exceptions.RequestException,
+            ) as e:
+                self.exception = e
             finally:
                 self.queue.task_done()
                 print(response.json())
