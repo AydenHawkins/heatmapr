@@ -77,10 +77,10 @@ export default function useHeatmapRenderer({
 
     const heatmapInstance = h337.create({
       container: overlay,
-      radius: Math.max(8, Math.round(Math.min(imageW, imageH) * 0.03)),
-      maxOpacity: 0.6,
+      radius: Math.max(40, Math.round(Math.min(imageW, imageH) * 0.15)), // Much larger radius - 15% of image size
+      maxOpacity: 0.75,
       minOpacity: 0.0,
-      blur: 0.75,
+      blur: 0.9, // More blur for larger spread
     });
 
     const data = {
@@ -103,15 +103,33 @@ export default function useHeatmapRenderer({
     // --- Endpoint markers (Pis) ---
     if (Array.isArray(endpoints) && endpoints.length > 0) {
       endpoints.forEach((ep) => {
-        if (typeof ep.x !== "number" || typeof ep.y !== "number") {
+        let markerX, markerY;
+
+        // Use visual display coordinates if available (user clicked on floorplan)
+        if (
+          typeof ep.displayPixelX === "number" &&
+          typeof ep.displayPixelY === "number"
+        ) {
+          // Scale from natural image size to rendered image size
+          const scaleX = imageW / naturalSize.width;
+          const scaleY = imageH / naturalSize.height;
+          markerX = ep.displayPixelX * scaleX;
+          markerY = ep.displayPixelY * scaleY;
+        } else if (
+          typeof ep.x === "number" &&
+          typeof ep.y === "number" &&
+          widthMeters > 0 &&
+          heightMeters > 0
+        ) {
+          // Fall back to calculating from physical coordinates
+          const xNorm = ep.x / widthMeters;
+          const yNorm = ep.y / heightMeters;
+          markerX = xNorm * imageW;
+          markerY = yNorm * imageH;
+        } else {
+          // Skip this endpoint if no positioning data
           return;
         }
-
-        const xNorm = ep.x / widthMeters;
-        const yNorm = ep.y / heightMeters;
-
-        const markerX = xNorm * imageW;
-        const markerY = yNorm * imageH;
 
         const isActive = ep.isActive === true;
         const markerColor = isActive ? "#1d4ed8" : "#dc2626";

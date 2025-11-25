@@ -1,20 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    remotePatterns: [
+    unoptimized: true, // Disable image optimization for Docker compatibility
+  },
+  async rewrites() {
+    // Proxy /uploads requests to the server container
+    // Use Docker service name for server-side rewrites (not localhost)
+    return [
       {
-        protocol: "http",
-        hostname: "localhost",
-        port: "4000",
-        pathname: "/uploads/**",
+        source: "/uploads/:path*",
+        destination: "http://server:4000/uploads/:path*",
       },
-      {
-        protocol: "http",
-        hostname: "server",
-        port: "4000",
-        pathname: "/uploads/**",
-      },
-    ],
+    ];
   },
 };
 

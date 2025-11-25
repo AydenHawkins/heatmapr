@@ -49,7 +49,7 @@ export async function fetchEndpointStatus(token) {
 }
 
 export async function updateEndpoint(token, endpoint) {
-  const res = await fetch(`${getApiBaseUrl()}/api/endpoint/${endpoint.id}`, {
+  const res = await fetch(`${getApiBaseUrl()}/api/endpoints/${endpoint.id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -60,6 +60,8 @@ export async function updateEndpoint(token, endpoint) {
       x: endpoint.x,
       y: endpoint.y,
       z: endpoint.z,
+      displayPixelX: endpoint.displayPixelX,
+      displayPixelY: endpoint.displayPixelY,
     }),
   });
 

@@ -34,6 +34,8 @@ class EndpointService {
       x: true,
       y: true,
       z: true,
+      displayPixelX: true,
+      displayPixelY: true,
       isOnline: true,
       isActive: true,
       lastSeen: true,
