@@ -46,7 +46,7 @@ test.describe('US-21 Floorplan configuration error handling', () => {
         await page.locator(selectors.widthInput).fill('10');
         await page.locator(selectors.heightInput).fill('8');
         await page.locator(selectors.fileInput).setInputFiles(SAMPLE_FLOORPLAN_PATH);
-        await page.locator(selectors.isActiveCheckbox).check();
+        await page.locator(selectors.isActiveCheckbox).click({ force: true });
         await page.locator(selectors.submitButton).click();
 
         const success = page.locator(selectors.successBanner).first();
