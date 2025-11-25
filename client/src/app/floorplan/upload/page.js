@@ -113,6 +113,7 @@ export default function UploadFloorplanPage() {
                         </label>
                         <input
                             type="text"
+                            id="name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
@@ -129,6 +130,7 @@ export default function UploadFloorplanPage() {
                                 type="number"
                                 min="0"
                                 step="0.01"
+                                id="width"
                                 value={widthMeters}
                                 onChange={(e) => setWidthMeters(e.target.value)}
                                 className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
@@ -143,6 +145,7 @@ export default function UploadFloorplanPage() {
                                 type="number"
                                 min="0"
                                 step="0.01"
+                                id="height"
                                 value={heightMeters}
                                 onChange={(e) => setHeightMeters(e.target.value)}
                                 className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
@@ -157,6 +160,7 @@ export default function UploadFloorplanPage() {
                         </label>
                         <input
                             type="file"
+                            id="image"
                             accept="image/png, image/jpeg, image/jpg"
                             onChange={handleFileChange}
                             className="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-gray-600 file:text-white hover:file:bg-gray-800"
@@ -180,6 +184,7 @@ export default function UploadFloorplanPage() {
                             <input
                                 type="checkbox"
                                 className="sr-only peer"
+                                id="isActive"
                                 checked={isActive}
                                 disabled={isSubmitting}
                                 onChange={(e) => setIsActive(e.target.checked)}
@@ -193,13 +198,13 @@ export default function UploadFloorplanPage() {
                     </div>
 
                     {error && (
-                        <div className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
+                        <div data-testid="upload-error" className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
                             {error}
                         </div>
                     )}
 
                     {successMessage && (
-                        <div className="rounded-md bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-700">
+                        <div data-testid="upload-success" className="rounded-md bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-700">
                             {successMessage}
                         </div>
                     )}
