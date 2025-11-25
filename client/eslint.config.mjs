@@ -1,3 +1,6 @@
+// Client-specific ESLint configuration (Next.js/React frontend)
+// This config ONLY applies to files within the client/ directory
+
 import { dirname } from "path";
 import { fileURLToPath } from "url";
 import { FlatCompat } from "@eslint/eslintrc";
@@ -10,7 +13,10 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  // Apply Next.js/React rules to all client files
   ...compat.extends("next/core-web-vitals"),
+
+  // Ignore patterns specific to client
   {
     ignores: [
       "node_modules/**",
@@ -18,6 +24,7 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "coverage/**",
     ],
   },
 ];

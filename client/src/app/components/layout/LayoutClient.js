@@ -6,26 +6,23 @@ import Header from "./Header";
 import Footer from "./Footer";
 
 export default function LayoutClient({ children }) {
-    const pathname = usePathname();
+  const pathname = usePathname();
 
-    const isAuthPage = ["/login", "/register"].includes(pathname);
-    const showBackArrow = !["/", "/heatmap", "/prac"].includes(pathname);
-    const showSettings = pathname !== "/settings";
+  const isAuthPage = ["/login", "/register"].includes(pathname);
+  const showBackArrow = !["/", "/heatmap", "/prac"].includes(pathname);
+  const showSettings = pathname !== "/settings";
 
-    return (
-        <div className="min-h-screen flex flex-col">
-            {!isAuthPage && (
-                <Header
-                    showBackArrow={showBackArrow}
-                    showSettings={showSettings}
-                />
-            )}
+  return (
+    <div className="min-h-screen flex flex-col">
+      {!isAuthPage && (
+        <Header showBackArrow={showBackArrow} showSettings={showSettings} />
+      )}
 
-            <main className="flex-1">{children}</main>
+      <main className="flex-1">{children}</main>
 
-            {!isAuthPage && <Footer />}
+      {!isAuthPage && <Footer />}
 
-            <Toaster position="bottom-center" />
-        </div>
-    );
+      <Toaster position="bottom-center" />
+    </div>
+  );
 }

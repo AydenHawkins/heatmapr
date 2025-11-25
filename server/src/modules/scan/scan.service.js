@@ -1,5 +1,4 @@
 const scanRepository = require("./scan.repository");
-const trilaterationService = require("../../utils/trilateration");
 
 /**
  * Service for handling scan data processing
@@ -38,9 +37,6 @@ class ScanService {
       lastSeen: new Date(),
       isOnline: true,
     });
-
-    // TODO: Trigger position calculation here
-    await trilaterationService.trilaterate(readings);
 
     return scan;
   }
