@@ -86,11 +86,11 @@ class ScanController {
    */
   async getRecentScansForEndpoint(req, res) {
     try {
-      const { endpointId } = req.params;
-      const parsedEndpointId = parseInt(endpointId);
+      const { id } = req.params;
+      const endpointId = parseInt(id);
       const limit = req.query.limit ? parseInt(req.query.limit) : 10;
 
-      if (isNaN(parsedEndpointId)) {
+      if (isNaN(endpointId)) {
         return res.status(400).json({ error: "Invalid endpoint ID" });
       }
 
@@ -100,7 +100,7 @@ class ScanController {
           .json({ error: "Limit must be between 1 and 100" });
       }
 
-      const scans = await scanService.getRecentScans(parsedEndpointId, limit);
+      const scans = await scanService.getRecentScans(endpointId, limit);
 
       res.json(scans);
     } catch (error) {
