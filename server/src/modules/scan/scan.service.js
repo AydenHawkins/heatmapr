@@ -14,15 +14,27 @@ class ScanService {
    */
   async processScan(endpointId, piTimestamp, readings) {
     // Parse and validate readings
-    const parsedReadings = readings.map((reading) => ({
-      mac: String(reading.mac).toLowerCase(),
-      rssi: parseInt(reading.rssi),
-      localTime: new Date(`${piTimestamp}T${reading.localTime}`),
-    }));
+    // Ensure timestamp is treated as UTC by appending 'Z' if not already present
+    const parsedReadings = readings.map((reading) => {
+      const timeStr = reading.localTime.endsWith("Z")
+        ? reading.localTime
+        : `${reading.localTime}Z`;
+      return {
+        mac: String(reading.mac).toLowerCase(),
+        rssi: parseInt(reading.rssi),
+        localTime: new Date(`${piTimestamp}T${timeStr}`),
+      };
+    });
 
     // Create scan with readings in a transaction
+    // Use the first reading's time for the piTimestamp to preserve the full datetime
+    const firstReadingTime = readings[0].localTime.endsWith("Z")
+      ? readings[0].localTime
+      : `${readings[0].localTime}Z`;
+    const fullTimestamp = `${piTimestamp}T${firstReadingTime}`;
+
     const scan = await scanRepository.createScan({
-      piTimestamp: new Date(piTimestamp),
+      piTimestamp: new Date(fullTimestamp),
       endpoint: {
         connect: { id: endpointId },
       },
