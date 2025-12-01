@@ -22,7 +22,7 @@ def send_heartbeat():
 
     api_key = config.get("api_key")
     name = config.get("name")
-    mock_url = "https://bc8b818f-41f2-4a89-a91b-26b1da019459.mock.pstmn.io/heartbeat"
+    mock_url = "https://jahc-server.fly.dev/api/heartbeat"
     # mock_url = "http://172.20.2.36:5001/api/heartbeat"
 
     headers = {"x-api-key": api_key, "name": name}
