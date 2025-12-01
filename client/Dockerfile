@@ -1,4 +1,4 @@
-FROM node:latest
+FROM node:latest AS builder
 
 WORKDIR /app
 
@@ -8,12 +8,20 @@ RUN npm install
 
 COPY . .
 
-# Next.js dev server defaults to localhost; expose to the host:
+RUN npm run build
+
+FROM node:latest
+
+WORKDIR /app
+
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/public ./public
+
 ENV HOST=0.0.0.0
-# Improves file-change detection on Docker/WSL/Windows/macOS:
-ENV WATCHPACK_POLLING=true
+ENV PORT=3000
 
 EXPOSE 3000
 
-# Run dev server
-CMD ["npm", "run", "dev"]
+CMD ["npm", "start"]

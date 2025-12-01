@@ -1,0 +1,33 @@
+# fly.toml app configuration file generated for jahc-db on 2025-11-30T18:40:57-05:00
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'jahc-db'
+primary_region = 'iad'
+
+[build]
+  dockerfile = 'infra/Dockerfile-pg'
+
+[env]
+  POSTGRES_USER = 'postgres'
+  POSTGRES_DB = 'jahc_db'
+
+[mounts]
+  source = 'postgres_data'
+  destination = '/var/lib/postgresql'
+  initial_size = '1gb'
+
+[[services]]
+  protocol = 'tcp'
+  internal_port = 5432
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[services.ports]]
+    port = 5432
+
+[[vm]]
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1
