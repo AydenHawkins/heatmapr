@@ -8,6 +8,9 @@ primary_region = 'iad'
 
 [build]
 
+[env]
+  NEXT_PUBLIC_API_HOST = 'https://jahc-server.fly.dev'
+
 [http_service]
   internal_port = 3000
   force_https = true
