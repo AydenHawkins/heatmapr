@@ -27,7 +27,5 @@ def get_credentials():
 if __name__ == "__main__":
     key, nm = get_credentials()
     LOG_FILE = f'{datetime.now().strftime("%Y-%m-%d")}.json'
-    ENDPOINT = (
-        "https://jahc-server.fly.dev/api/scans"
-    )
+    ENDPOINT = "https://jahc-server.fly.dev/api/scans"
     scanner = Scanner(key, nm, LOG_FILE, ENDPOINT)
