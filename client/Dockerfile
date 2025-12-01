@@ -8,6 +8,9 @@ RUN npm install
 
 COPY . .
 
+ARG NEXT_PUBLIC_API_HOST
+ENV NEXT_PUBLIC_API_HOST=$NEXT_PUBLIC_API_HOST
+
 RUN npm run build
 
 FROM node:latest
