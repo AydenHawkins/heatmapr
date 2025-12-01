@@ -28,7 +28,8 @@ class FloorPlanService {
    * @returns {Promise<Object>} Created floor plan
    */
   async createFloorPlan(userId, filename, name, widthMeters, heightMeters) {
-    const imageUrl = `/uploads/floorplans/${filename}`;
+    const baseUrl = process.env.SERVER_PUBLIC_URL || "http://localhost:4000";
+    const imageUrl = `${baseUrl}/uploads/floorplans/${filename}`;
     const imagePath = path.join(
       __dirname,
       "../../../public/uploads/floorplans",
