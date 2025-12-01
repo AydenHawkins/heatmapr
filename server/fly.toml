@@ -8,6 +8,10 @@ primary_region = 'iad'
 
 [build]
 
+[mounts]
+  source = "uploads_data"
+  destination = "/app/public/uploads"
+
 [http_service]
   internal_port = 4000
   force_https = true
