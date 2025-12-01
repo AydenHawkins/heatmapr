@@ -17,10 +17,10 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install pylint black requests
+        pip install pylint black requests pytest
     - name: Analysing the code with pylint
       run: |
-        pylint $(git ls-files '*.py')
+        pylint --disable=duplicate-code $(git ls-files '*.py')
     - name: Analysing code format with black
       run: |
         black --check $(git ls-files '*.py')

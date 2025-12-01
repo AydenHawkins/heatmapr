@@ -11,7 +11,7 @@ import json
 import sys
 import os
 import signal
-from authentication import send_data
+from endpoint.authentication import send_data
 
 PACKET_TIME = 0
 MAC_START = 3
@@ -44,6 +44,44 @@ def set_to_monitor(interface="wlan1"):
     subprocess.run(["sudo", "ip", "link", "set", interface, "down"], check=False)
     subprocess.run(["sudo", "iw", interface, "set", "monitor", "control"], check=False)
     subprocess.run(["sudo", "ip", "link", "set", interface, "up"], check=False)
+
+
+def set_channel(channel, interface="wlan1"):
+    """Sets the interface to a hardcoded channel
+
+    Args:
+        channel (int): the channel to listen on with the dongle
+        interface (str, optional): the interface on which to switch channels
+
+    Returns:
+        None
+
+    """
+    subprocess.run(
+        ["sudo", "iw", "dev", interface, "set", "channel", channel], check=False
+    )
+
+
+def find_channel():
+    """Finds the channel that the pi is connected to
+
+    Args:
+        None
+
+    Returns:
+        The channel the pi is connected to (int)
+
+    """
+    result = subprocess.run(
+        ["sudo", "iw", "dev", "wlan0", "info"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    text = result.stdout
+    text = text.split()
+    channel_index = text.index("channel")
+    return text[channel_index + 1]
 
 
 def is_in_monitor_mode(interface="wlan1"):
@@ -90,7 +128,9 @@ def run_tcpdump(interface="wlan1", output_file=None):
         "-n",
         "-v",
         "-e",
-        "wlan type mgt subtype probe-req",
+        "ether",
+        "host",
+        "16:94:6c:5c:60:64",
     ]
 
     with subprocess.Popen(
@@ -197,6 +237,7 @@ if __name__ == "__main__":
             print("Now in monitor mode")
         else:
             print("The dongle was already in monitor mode")
+        set_channel(find_channel())
         print("Running tcpdump. Use Control+C to exit.")
         run_tcpdump(output_file=TEMP_FILENAME)
     else:
