@@ -162,8 +162,11 @@ export default function useHeatmapRenderer({
     renderHeatmap();
 
     // Auto-refresh heatmap every 5 seconds for real-time updates
+    // Only refresh when tab is visible to prevent unnecessary server wake-ups
     const refreshInterval = setInterval(() => {
-      renderHeatmap();
+      if (!document.hidden) {
+        renderHeatmap();
+      }
     }, 5000);
 
     let t = null;
