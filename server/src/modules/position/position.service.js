@@ -10,7 +10,7 @@ class PositionService {
    * Get the latest position for each device
    * @param {number} withinSeconds - Only get positions calculated within this time window
    * @param {number} minConfidence - Minimum confidence threshold (0-1)
-   * @returns {Promise<Array>} Array of latest positions
+   * @returns {Promise<Array>} Array of latest positions with device MAC addresses
    */
   async getLatestPositions(withinSeconds = 60, minConfidence = 0.3) {
     const cutoffTime = new Date(Date.now() - withinSeconds * 1000);
@@ -21,28 +21,35 @@ class PositionService {
       select: { widthMeters: true, heightMeters: true },
     });
 
-    // Get all unique MAC addresses with recent positions
-    const devices = await positionRepository.findMany({
+    // Get all unique devices with recent positions
+    const devices = await prisma.devicePosition.findMany({
       where: {
         timestamp: { gte: cutoffTime },
       },
-      distinct: ["mac"],
+      distinct: ["deviceId"],
       select: {
-        mac: true,
+        deviceId: true,
       },
     });
 
     // For each device, get its most recent position
     const positions = [];
 
-    for (const device of devices) {
-      const position = await positionRepository.findFirst({
+    for (const deviceRecord of devices) {
+      const position = await prisma.devicePosition.findFirst({
         where: {
-          mac: device.mac,
+          deviceId: deviceRecord.deviceId,
           timestamp: { gte: cutoffTime },
         },
         orderBy: {
           timestamp: "desc",
+        },
+        include: {
+          device: {
+            select: {
+              mac: true,
+            },
+          },
         },
       });
 
@@ -63,6 +70,7 @@ class PositionService {
         if (confidence >= minConfidence && inBounds) {
           positions.push({
             ...position,
+            mac: position.device.mac,
             confidence,
           });
         }
@@ -79,19 +87,38 @@ class PositionService {
    * @returns {Promise<Array>} Array of positions ordered by timestamp (newest first)
    */
   async getPositionHistory(mac, limit = 100) {
-    const positions = await positionRepository.findMany({
+    // Find device by MAC
+    const device = await prisma.device.findFirst({
       where: {
         mac: mac.toLowerCase(),
+      },
+    });
+
+    if (!device) {
+      return [];
+    }
+
+    const positions = await prisma.devicePosition.findMany({
+      where: {
+        deviceId: device.id,
       },
       orderBy: {
         timestamp: "desc",
       },
       take: limit,
+      include: {
+        device: {
+          select: {
+            mac: true,
+          },
+        },
+      },
     });
 
-    // Add confidence scores
+    // Add confidence scores and MAC address
     return positions.map((p) => ({
       ...p,
+      mac: p.device.mac,
       confidence: Math.min(1.0, p.endpointIds.length / 4),
     }));
   }
@@ -111,20 +138,39 @@ class PositionService {
       },
     };
 
+    // If filtering by MAC, find the device first
     if (mac) {
-      where.mac = mac.toLowerCase();
+      const device = await prisma.device.findFirst({
+        where: {
+          mac: mac.toLowerCase(),
+        },
+      });
+
+      if (!device) {
+        return [];
+      }
+
+      where.deviceId = device.id;
     }
 
-    const positions = await positionRepository.findMany({
+    const positions = await prisma.devicePosition.findMany({
       where,
       orderBy: {
         timestamp: "desc",
       },
+      include: {
+        device: {
+          select: {
+            mac: true,
+          },
+        },
+      },
     });
 
-    // Add confidence scores
+    // Add confidence scores and MAC address
     return positions.map((p) => ({
       ...p,
+      mac: p.device.mac,
       confidence: Math.min(1.0, p.endpointIds.length / 4),
     }));
   }

@@ -193,13 +193,19 @@ export default function UploadFloorplanPage() {
           </div>
 
           {error && (
-            <div data-testid="upload-error" className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
+            <div
+              data-testid="upload-error"
+              className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700"
+            >
               {error}
             </div>
           )}
 
           {successMessage && (
-            <div data-testid="upload-success" className="rounded-md bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-700">
+            <div
+              data-testid="upload-success"
+              className="rounded-md bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-700"
+            >
               {successMessage}
             </div>
           )}
