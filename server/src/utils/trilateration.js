@@ -328,9 +328,39 @@ class Trilateration {
    * @returns {Promise<Object>} Saved position
    */
   async savePosition(position) {
+    // Get userId from the first endpoint
+    const endpoint = await prisma.endpoint.findUnique({
+      where: { id: position.endpointIds[0] },
+      select: { userId: true },
+    });
+
+    if (!endpoint) {
+      throw new Error(
+        `Endpoint ${position.endpointIds[0]} not found for position`,
+      );
+    }
+
+    // Find or create Device for this MAC address and user
+    let device = await prisma.device.findFirst({
+      where: {
+        mac: position.mac,
+        userId: endpoint.userId,
+      },
+    });
+
+    if (!device) {
+      device = await prisma.device.create({
+        data: {
+          mac: position.mac,
+          userId: endpoint.userId,
+        },
+      });
+    }
+
+    // Create DevicePosition linked to Device
     return await prisma.devicePosition.create({
       data: {
-        mac: position.mac,
+        deviceId: device.id,
         x: position.x,
         y: position.y,
         endpointIds: position.endpointIds,
