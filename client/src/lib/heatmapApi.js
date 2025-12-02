@@ -1,9 +1,9 @@
 // src/lib/heatmapApi.js
 import { getApiBaseUrl } from "./config";
 
-export async function fetchHeatmapData(token) {
+export async function fetchHeatmapData(token, withinSeconds = 60) {
   const res = await fetch(
-    `${getApiBaseUrl()}/api/positions/latest?within=31536000`,
+    `${getApiBaseUrl()}/api/positions/latest?within=${withinSeconds}`,
     {
       method: "GET",
       headers: {
