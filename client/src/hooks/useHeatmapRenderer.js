@@ -25,7 +25,8 @@ export default function useHeatmapRenderer({
     if (!overlay || !wrapper || !naturalSize || !token || !activeFloorplan)
       return;
 
-    const points = await fetchHeatmapData(token);
+    // Fetch positions from last 60 seconds for real-time accuracy
+    const points = await fetchHeatmapData(token, 60);
 
     const widthMeters = activeFloorplan.widthMeters;
     const heightMeters = activeFloorplan.heightMeters;
@@ -77,10 +78,10 @@ export default function useHeatmapRenderer({
 
     const heatmapInstance = h337.create({
       container: overlay,
-      radius: Math.max(40, Math.round(Math.min(imageW, imageH) * 0.15)), // Much larger radius - 15% of image size
-      maxOpacity: 0.75,
+      radius: Math.max(60, Math.round(Math.min(imageW, imageH) * 0.2)), // Larger radius - 20% of image size for better coverage
+      maxOpacity: 0.6, // Slightly lower opacity for better visibility
       minOpacity: 0.0,
-      blur: 0.9, // More blur for larger spread
+      blur: 0.85, // Good blur for smooth gradient
     });
 
     const data = {
@@ -160,6 +161,11 @@ export default function useHeatmapRenderer({
 
     renderHeatmap();
 
+    // Auto-refresh heatmap every 5 seconds for real-time updates
+    const refreshInterval = setInterval(() => {
+      renderHeatmap();
+    }, 5000);
+
     let t = null;
     const onResize = () => {
       clearTimeout(t);
@@ -170,6 +176,7 @@ export default function useHeatmapRenderer({
     return () => {
       window.removeEventListener("resize", onResize);
       clearTimeout(t);
+      clearInterval(refreshInterval);
     };
   }, [renderHeatmap, naturalSize, token, activeFloorplan]);
 }
