@@ -131,19 +131,23 @@ export default function useHeatmapRenderer({
           return;
         }
 
-        const isActive = ep.isActive === true;
-        const markerColor = isActive ? "#1d4ed8" : "#dc2626";
+        // Use online/offline status for color (green for online, gray for offline)
+        const isOnline = ep.isOnline === true;
+        const markerColor = isOnline ? "#22c55e" : "#6b7280"; // green-500 : gray-500
+        const ringColor = isOnline ? "#86efac" : "#d1d5db"; // green-300 : gray-300
 
         const marker = document.createElement("div");
         marker.style.position = "absolute";
-        marker.style.width = "14px";
-        marker.style.height = "14px";
+        marker.style.width = "16px";
+        marker.style.height = "16px";
         marker.style.borderRadius = "9999px";
         marker.style.backgroundColor = markerColor;
-        marker.style.border = "2px solid white";
+        marker.style.boxShadow = `0 0 0 3px ${ringColor}`;
         marker.style.transform = "translate(-50%, -50%)";
         marker.style.left = `${markerX}px`;
         marker.style.top = `${markerY}px`;
+        marker.style.cursor = "pointer";
+        marker.style.zIndex = "10";
         marker.title = ep.name || "Endpoint";
 
         overlay.appendChild(marker);
