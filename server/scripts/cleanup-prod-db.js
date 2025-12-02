@@ -33,9 +33,7 @@ async function cleanup() {
     );
 
     if (endpoints.length !== 4) {
-      console.warn(
-        `Warning: Expected 4 endpoints, found ${endpoints.length}`,
-      );
+      console.warn(`Warning: Expected 4 endpoints, found ${endpoints.length}`);
     }
 
     const endpointIdsToKeep = endpoints.map((e) => e.id);
@@ -57,7 +55,9 @@ async function cleanup() {
     // Delete all Scan records (this will cascade delete Reading records)
     console.log("Deleting all scans and readings...");
     const deletedScans = await prisma.scan.deleteMany({});
-    console.log(`Deleted ${deletedScans.count} scans (readings cascade deleted)`);
+    console.log(
+      `Deleted ${deletedScans.count} scans (readings cascade deleted)`,
+    );
 
     // Delete endpoints that are NOT in the keep list
     console.log("Deleting endpoints not in keep list...");
@@ -89,7 +89,9 @@ async function cleanup() {
     console.log("\n✅ Database cleanup completed successfully!");
     console.log(`\nRemaining data:`);
     console.log(`- 1 user: test@gmail.com`);
-    console.log(`- ${endpoints.length} endpoints: ${endpointsToKeep.join(", ")}`);
+    console.log(
+      `- ${endpoints.length} endpoints: ${endpointsToKeep.join(", ")}`,
+    );
     console.log(`- 0 scans, 0 readings, 0 device positions, 0 devices`);
   } catch (error) {
     console.error("Error during cleanup:", error);
