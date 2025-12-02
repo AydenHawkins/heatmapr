@@ -74,12 +74,28 @@ model Reading {
   @@index([scanId])
 }
 
+model Device {
+  id        Int      @id @default(autoincrement())
+  mac       String   @unique
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  positions DevicePosition[]
+
+  @@index([userId])
+  @@index([mac])
+}
+
 model DevicePosition {
   id        Int      @id @default(autoincrement())
-  mac       String
   x         Float
   y         Float
   timestamp DateTime @default(now())
+
+  deviceId Int
+  device   Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
 
   endpointIds Int[]
 
@@ -87,7 +103,7 @@ model DevicePosition {
   floorPlanId Int?
   floorPlan   FloorPlan? @relation(fields: [floorPlanId], references: [id], onDelete: SetNull)
 
-  @@index([mac, timestamp(sort: Desc)])
+  @@index([deviceId, timestamp(sort: Desc)])
   @@index([timestamp])
   @@index([floorPlanId])
 }
@@ -102,6 +118,7 @@ model User {
   // Relations
   endpoints  Endpoint[]
   floorPlans FloorPlan[]
+  devices    Device[]
 }
 
 model FloorPlan {
