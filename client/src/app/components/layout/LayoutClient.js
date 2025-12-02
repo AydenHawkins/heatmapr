@@ -9,18 +9,19 @@ export default function LayoutClient({ children }) {
   const pathname = usePathname();
 
   const isAuthPage = ["/login", "/register"].includes(pathname);
+  const isDemoPage = pathname === "/demo";
   const showBackArrow = !["/", "/heatmap", "/prac"].includes(pathname);
   const showSettings = pathname !== "/settings";
 
   return (
     <div className="min-h-screen flex flex-col">
-      {!isAuthPage && (
+      {!isAuthPage && !isDemoPage && (
         <Header showBackArrow={showBackArrow} showSettings={showSettings} />
       )}
 
       <main className="flex-1">{children}</main>
 
-      {!isAuthPage && <Footer />}
+      {!isAuthPage && !isDemoPage && <Footer />}
 
       <Toaster position="bottom-center" />
     </div>
