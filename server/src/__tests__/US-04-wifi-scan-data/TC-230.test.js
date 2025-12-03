@@ -23,11 +23,7 @@ describe("TC-230: Scan data with old timestamp", () => {
   let endpoint;
 
   beforeEach(async () => {
-    await cleanupTestData();
-
-    testUser = await createTestUser({
-      email: "operator@example.com",
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-old-timestamp",

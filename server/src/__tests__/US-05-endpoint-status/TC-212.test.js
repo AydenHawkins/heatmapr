@@ -15,7 +15,6 @@ const { cleanupTestData } = require("../helpers/dbHelpers");
 describe("TC-212: Query with invalid endpoint identifier format", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
-    // Clean up any existing test data
     await cleanupTestData();
   });
 

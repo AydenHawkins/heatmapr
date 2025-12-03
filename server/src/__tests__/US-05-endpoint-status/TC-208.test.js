@@ -26,13 +26,8 @@ describe("TC-208: First status message from new endpoint", () => {
 
   // Setup: Create test data before each test
   beforeEach(async () => {
-    // Clean up any existing test data
-    await cleanupTestData();
-
     // Create a test user
-    testUser = await createTestUser({
-      email: "operator@example.com",
-    });
+    testUser = await createTestUser({});
 
     // PRECONDITION: Create endpoint-NEW that has never reported before
     // (no lastSeen or lastScan set)
