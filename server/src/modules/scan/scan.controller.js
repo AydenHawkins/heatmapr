@@ -1,6 +1,19 @@
 const scanService = require("./scan.service");
 
 /**
+ * Validates MAC address format (XX:XX:XX:XX:XX:XX where X is 0-9 or A-F)
+ * @param {string} mac - MAC address to validate
+ * @returns {boolean} - True if valid, false otherwise
+ */
+function isValidMacAddress(mac) {
+  if (typeof mac !== "string") {
+    return false;
+  }
+  const macRegex = /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/;
+  return macRegex.test(mac);
+}
+
+/**
  * Controller for handling scan-related HTTP requests
  * Validates input, calls service layer, and returns appropriate responses
  */
@@ -38,6 +51,13 @@ class ScanController {
         if (!reading.mac || !reading.rssi || !reading.localTime) {
           return res.status(400).json({
             error: `Reading at index ${i} is missing required fields (mac, rssi, localTime)`,
+          });
+        }
+
+        // Validate MAC address format
+        if (!isValidMacAddress(reading.mac)) {
+          return res.status(400).json({
+            error: `Reading at index ${i} has invalid MAC address format. Expected format: XX:XX:XX:XX:XX:XX (e.g., AA:BB:CC:DD:EE:FF)`,
           });
         }
       }
