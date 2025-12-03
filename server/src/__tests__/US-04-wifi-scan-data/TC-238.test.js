@@ -23,8 +23,7 @@ describe("TC-238: Invalid timestamp format", () => {
   let endpoint;
 
   beforeEach(async () => {
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-invalid-timestamp",

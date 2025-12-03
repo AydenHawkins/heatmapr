@@ -27,8 +27,7 @@ describe("TC-205: Endpoint transitions from online to offline", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     // Create endpoint-A
     endpointA = await createTestEndpoint(testUser.id, {

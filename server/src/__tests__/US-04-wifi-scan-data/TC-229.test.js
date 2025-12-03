@@ -23,8 +23,7 @@ describe("TC-229: Scan data with future timestamp", () => {
   let endpoint;
 
   beforeEach(async () => {
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-future",

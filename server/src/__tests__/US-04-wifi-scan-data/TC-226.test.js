@@ -25,8 +25,7 @@ describe("TC-226: Concurrent scan data from multiple endpoints", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     // Create multiple test endpoints
     endpoints = [];

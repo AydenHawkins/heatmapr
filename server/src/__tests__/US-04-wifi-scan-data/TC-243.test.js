@@ -31,8 +31,7 @@ describe("TC-243: Database storage full", () => {
   let endpoint;
 
   beforeEach(async () => {
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-storage-full",

@@ -26,8 +26,7 @@ describe("TC-224: Endpoint identifier is associated with scan data", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     // Create test endpoints
     endpointA = await createTestEndpoint(testUser.id, {

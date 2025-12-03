@@ -23,8 +23,7 @@ describe("TC-207: Query for non-existent endpoint", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
   });
 
   // Teardown: Clean up test data after each test

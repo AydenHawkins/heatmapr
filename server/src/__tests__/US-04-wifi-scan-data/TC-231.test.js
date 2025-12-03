@@ -23,8 +23,7 @@ describe("TC-231: Extreme RSSI values", () => {
   let endpoint;
 
   beforeEach(async () => {
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-extreme-rssi",

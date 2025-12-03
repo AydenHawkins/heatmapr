@@ -23,8 +23,7 @@ describe("TC-239: Malformed JSON payload", () => {
   let endpoint;
 
   beforeEach(async () => {
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-malformed-json",

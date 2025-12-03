@@ -27,8 +27,7 @@ describe("TC-218: Scan data from multiple endpoints is stored", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     // Create three test endpoints
     endpointA = await createTestEndpoint(testUser.id, {

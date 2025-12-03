@@ -25,8 +25,7 @@ describe("TC-220: All required fields are stored correctly", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user and endpoint with API key
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-fields",

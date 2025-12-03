@@ -28,8 +28,7 @@ describe("TC-203: Status reflects most recent message", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     // PRECONDITION: Endpoint "endpoint-A" exists
     endpointA = await createTestEndpoint(testUser.id, {

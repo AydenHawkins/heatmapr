@@ -23,8 +23,7 @@ describe("TC-236: Invalid MAC address format", () => {
   let endpoint;
 
   beforeEach(async () => {
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-invalid-mac-format",

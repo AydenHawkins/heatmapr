@@ -27,8 +27,7 @@ describe("TC-202: Query returns status for multiple endpoints", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     // Create endpoint-A (will be online)
     endpointA = await createTestEndpoint(testUser.id, {

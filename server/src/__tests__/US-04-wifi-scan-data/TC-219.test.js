@@ -27,8 +27,7 @@ describe("TC-219: Scan data is stored in real-time", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user and endpoint with API key
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-realtime",

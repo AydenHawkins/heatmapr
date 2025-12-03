@@ -25,8 +25,7 @@ describe("TC-201: Query returns offline status for inactive endpoint", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     // Create endpoint-B
     endpointB = await createTestEndpoint(testUser.id, {

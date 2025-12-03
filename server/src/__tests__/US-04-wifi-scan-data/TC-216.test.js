@@ -25,8 +25,7 @@ describe("TC-216: Single scan data record is stored successfully", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user and endpoint with API key
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-wifi-scan",

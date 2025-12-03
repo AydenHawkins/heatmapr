@@ -18,8 +18,7 @@ describe("TC-244: Scan data sent before endpoint initialization", () => {
   let testUser;
 
   beforeEach(async () => {
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
   });
 
   afterEach(async () => {

@@ -31,8 +31,7 @@ describe("TC-242: Connection lost during bulk transfer", () => {
   let endpoint;
 
   beforeEach(async () => {
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-connection-lost",

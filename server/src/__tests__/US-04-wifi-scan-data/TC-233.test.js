@@ -23,8 +23,7 @@ describe("TC-233: Missing MAC address in a reading", () => {
   let endpoint;
 
   beforeEach(async () => {
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-missing-mac",

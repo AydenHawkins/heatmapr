@@ -23,8 +23,7 @@ describe("TC-237: Invalid RSSI data type", () => {
   let endpoint;
 
   beforeEach(async () => {
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-invalid-rssi-type",

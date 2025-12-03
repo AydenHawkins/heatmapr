@@ -25,8 +25,7 @@ describe("TC-222: RSSI value is stored accurately", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user and endpoint with API key
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
       name: "test-endpoint-rssi",

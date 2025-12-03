@@ -25,8 +25,7 @@ describe("TC-204: Timestamp format is valid and parseable", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     // Create endpoint
     endpoint = await createTestEndpoint(testUser.id, {

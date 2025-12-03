@@ -25,8 +25,7 @@ describe("TC-200: Query returns online status for active endpoint", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
     // Create a test user
-    testUser = await createTestUser({
-    });
+    testUser = await createTestUser({});
 
     // Create endpoint-A
     endpointA = await createTestEndpoint(testUser.id, {
