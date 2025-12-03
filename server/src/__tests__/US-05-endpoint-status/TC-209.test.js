@@ -26,12 +26,8 @@ describe("TC-209: Query immediately after status message received", () => {
 
   // Setup: Create test data before each test
   beforeEach(async () => {
-    // Clean up any existing test data
-    await cleanupTestData();
-
     // Create a test user
     testUser = await createTestUser({
-      email: "operator@example.com",
     });
 
     // PRECONDITION: Server is running, endpoint exists

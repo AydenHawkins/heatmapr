@@ -16,7 +16,6 @@ const { cleanupTestData } = require("../helpers/dbHelpers");
 describe("TC-213: Empty database - query all endpoints", () => {
   // Setup: Ensure database is clean before each test
   beforeEach(async () => {
-    // Clean up any existing test data
     await cleanupTestData();
   });
 

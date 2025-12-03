@@ -25,12 +25,8 @@ describe("TC-215: Concurrent queries during status update", () => {
 
   // Setup: Create test data before each test
   beforeEach(async () => {
-    // Clean up any existing test data
-    await cleanupTestData();
-
     // Create a test user
     testUser = await createTestUser({
-      email: "operator@example.com",
     });
 
     // Create an endpoint with initial state

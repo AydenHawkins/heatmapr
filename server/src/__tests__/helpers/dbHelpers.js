@@ -11,9 +11,10 @@ const bcrypt = require("bcryptjs");
  * @returns {Promise<Object>} Created user object
  */
 async function createTestUser(userData = {}) {
+  const uniqueId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
   const defaultUser = {
-    id: `test-user-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-    email: `test-${Date.now()}@example.com`,
+    // Let Prisma auto-generate the ID using cuid()
+    email: `test-${uniqueId}@example.com`,
     passwordHash: await bcrypt.hash("password123", 10),
   };
 
@@ -51,11 +52,27 @@ async function createTestEndpoint(userId, endpointData = {}) {
 /**
  * Deletes all test data created during tests
  * Deletes in order to respect foreign key constraints
+ * @param {Object} options - Optional cleanup options
+ * @param {string[]} options.userIds - Specific user IDs to delete (and their related data)
  */
-async function cleanupTestData() {
-  await prisma.scan.deleteMany({});
-  await prisma.endpoint.deleteMany({});
-  await prisma.user.deleteMany({});
+async function cleanupTestData(options = {}) {
+  if (options.userIds && options.userIds.length > 0) {
+    // Clean up specific users and their related data
+    // Prisma will cascade delete endpoints and scans automatically
+    await prisma.user.deleteMany({
+      where: {
+        id: { in: options.userIds },
+      },
+    });
+  } else {
+    // Clean up ALL test data (for backwards compatibility)
+    // Only delete users with test emails to avoid production data
+    await prisma.user.deleteMany({
+      where: {
+        email: { contains: "test-" },
+      },
+    });
+  }
 }
 
 /**

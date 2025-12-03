@@ -15,7 +15,6 @@ const { cleanupTestData } = require("../helpers/dbHelpers");
 describe("TC-211: Malformed query request", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
-    // Clean up any existing test data
     await cleanupTestData();
   });
 

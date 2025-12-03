@@ -24,12 +24,8 @@ describe("TC-217: Multiple scan records from single endpoint are stored", () => 
 
   // Setup: Create test data before each test
   beforeEach(async () => {
-    // Clean up any existing test data
-    await cleanupTestData();
-
     // Create a test user and endpoint with API key
     testUser = await createTestUser({
-      email: "operator@example.com",
     });
 
     endpoint = await createTestEndpoint(testUser.id, {
@@ -78,8 +74,6 @@ describe("TC-217: Multiple scan records from single endpoint are stored", () => 
     expect(scanIds).toHaveLength(scanCount);
     expect(new Set(scanIds).size).toBe(scanCount); // All IDs are unique
 
-    // BUG: Route defined as /api/scans/endpoint/:id but controller accesses req.params.endpointId
-    // This causes a 400 Bad Request instead of returning the scans
     // Verify count matches by retrieving recent scans for this endpoint
     const recentScansResponse = await makeRequest()
       .get(`/api/scans/endpoint/${endpoint.id}?limit=20`)

@@ -26,12 +26,8 @@ describe("TC-206: Endpoint transitions from offline to online", () => {
 
   // Setup: Create test data before each test
   beforeEach(async () => {
-    // Clean up any existing test data
-    await cleanupTestData();
-
     // Create a test user
     testUser = await createTestUser({
-      email: "operator@example.com",
     });
 
     // Create endpoint-A

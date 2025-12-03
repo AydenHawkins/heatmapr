@@ -30,12 +30,8 @@ describe("TC-210: Endpoint at boundary of online/offline threshold", () => {
 
   // Setup: Create test data before each test
   beforeEach(async () => {
-    // Clean up any existing test data
-    await cleanupTestData();
-
     // Create a test user
     testUser = await createTestUser({
-      email: "operator@example.com",
     });
 
     // PRECONDITION: System has a defined timeout
