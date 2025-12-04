@@ -10,18 +10,9 @@
  */
 
 const { makeRequest } = require("../helpers/testHelpers");
-const { cleanupTestData } = require("../helpers/dbHelpers");
 
 describe("TC-212: Query with invalid endpoint identifier format", () => {
-  // Setup: Create test data before each test
-  beforeEach(async () => {
-    await cleanupTestData({ userIds: [testUser.id] });
-  });
-
-  // Teardown: Clean up test data after each test
-  afterEach(async () => {
-    await cleanupTestData({ userIds: [testUser.id] });
-  });
+  // No setup/teardown needed - these tests only validate query parameter handling
 
   test("should return error response for improperly formatted endpoint ID", async () => {
     // ACTION: Query using a UUID format when system expects integer IDs
