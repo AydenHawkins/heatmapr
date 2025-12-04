@@ -10,6 +10,7 @@ const tokenAuth = (req, res, next) => {
 
     const token = authHeader.slice(7).trim();
     const payload = verifyAccessToken(token);
+    console.log("JWT payload:", payload);
 
     req.userId = payload.sub;
     next();

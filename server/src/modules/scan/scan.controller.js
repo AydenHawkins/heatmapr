@@ -32,6 +32,38 @@ function isValidRssi(rssi) {
 }
 
 /**
+ * Validates timestamp format (YYYY-MM-DD)
+ * @param {any} timestamp - Timestamp to validate
+ * @returns {boolean} - True if valid format, false otherwise
+ */
+function isValidTimestamp(timestamp) {
+  if (typeof timestamp !== "string") {
+    return false;
+  }
+  const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+  if (!dateRegex.test(timestamp)) {
+    return false;
+  }
+  const date = new Date(timestamp);
+  return (
+    !isNaN(date.getTime()) && timestamp === date.toISOString().split("T")[0]
+  );
+}
+
+/**
+ * Validates localTime format (HH:MM:SS.sssZ or similar ISO time)
+ * @param {any} localTime - Local time to validate
+ * @returns {boolean} - True if valid format, false otherwise
+ */
+function isValidLocalTime(localTime) {
+  if (typeof localTime !== "string") {
+    return false;
+  }
+  const timeRegex = /^\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/;
+  return timeRegex.test(localTime);
+}
+
+/**
  * Controller for handling scan-related HTTP requests
  * Validates input, calls service layer, and returns appropriate responses
  */
@@ -48,6 +80,14 @@ class ScanController {
       if (!timestamp) {
         return res.status(400).json({
           error: "Missing required field: timestamp",
+        });
+      }
+
+      // Validate timestamp format (YYYY-MM-DD)
+      if (!isValidTimestamp(timestamp)) {
+        return res.status(400).json({
+          error:
+            "Invalid timestamp format. Expected format: YYYY-MM-DD (e.g., 2025-01-15)",
         });
       }
 
@@ -83,6 +123,13 @@ class ScanController {
         if (!isValidRssi(reading.rssi)) {
           return res.status(400).json({
             error: `Reading at index ${i} has invalid RSSI value. RSSI must be an integer (e.g., -50, -70)`,
+          });
+        }
+
+        // Validate localTime format (HH:MM:SS.sssZ)
+        if (!isValidLocalTime(reading.localTime)) {
+          return res.status(400).json({
+            error: `Reading at index ${i} has invalid localTime format. Expected format: HH:MM:SS.sssZ (e.g., 12:34:56.789Z)`,
           });
         }
       }

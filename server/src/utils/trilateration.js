@@ -44,73 +44,71 @@ class Trilateration {
   }
 
   /**
-   * Get recent readings for a specific device from all active endpoints
+   * Get recent readings for a specific device from all active endpoints (OPTIMIZED)
+   * Uses a single batch query instead of N+1 queries
    * @param {string} mac - Device MAC address
    * @param {number} withinSeconds - Only get readings within this time window
+   * @param {Array} endpoints - Pre-fetched endpoints to avoid extra query
    * @returns {Promise<Array>} Array of readings with endpoint coordinates
    */
-  async getRecentReadingsForDevice(mac, withinSeconds = null) {
+  async getRecentReadingsForDevice(
+    mac,
+    withinSeconds = null,
+    endpoints = null,
+  ) {
     const ageLimit = withinSeconds || this.maxReadingAge;
     const cutoffTime = new Date(Date.now() - ageLimit * 1000);
 
-    // Get active endpoints with coordinates
-    const endpoints = await prisma.endpoint.findMany({
+    // Use provided endpoints or fetch them
+    if (!endpoints) {
+      endpoints = await prisma.endpoint.findMany({
+        where: {
+          isActive: true,
+          x: { not: null },
+          y: { not: null },
+        },
+      });
+    }
+
+    // Get all recent readings for this MAC from all endpoints in ONE query
+    const allReadings = await prisma.reading.findMany({
       where: {
-        isActive: true,
-        x: { not: null },
-        y: { not: null },
+        mac: mac.toLowerCase(),
+        localTime: { gte: cutoffTime },
+        scan: {
+          endpoint: {
+            isActive: true,
+            x: { not: null },
+            y: { not: null },
+          },
+        },
+      },
+      include: {
+        scan: {
+          select: {
+            endpointId: true,
+          },
+        },
+      },
+      orderBy: {
+        localTime: "desc",
       },
     });
 
-    const readings = [];
-
-    console.log(
-      `Looking for readings for ${mac}, cutoffTime: ${cutoffTime.toISOString()}`,
-    );
-
-    for (const endpoint of endpoints) {
-      // Determine if we should use this endpoint's data
-      let useEndpoint = false;
-
-      if (endpoint.isOnline) {
-        // Online endpoints: use if lastScan is recent
-        if (endpoint.lastScan && endpoint.lastScan >= cutoffTime) {
-          useEndpoint = true;
-        }
-      } else {
-        // Offline endpoints: use if lastScan is within the same time window as maxReadingAge
-        if (endpoint.lastScan && endpoint.lastScan >= cutoffTime) {
-          useEndpoint = true;
-        }
+    // Group by endpoint and get most recent reading for each
+    const readingsByEndpoint = new Map();
+    for (const reading of allReadings) {
+      const endpointId = reading.scan.endpointId;
+      if (!readingsByEndpoint.has(endpointId)) {
+        readingsByEndpoint.set(endpointId, reading);
       }
+    }
 
-      console.log(
-        `Endpoint ${endpoint.name}: isOnline=${endpoint.isOnline}, lastScan=${endpoint.lastScan?.toISOString()}, useEndpoint=${useEndpoint}`,
-      );
-
-      if (!useEndpoint) continue;
-
-      // Get the most recent reading for this device from this endpoint
-      const reading = await prisma.reading.findFirst({
-        where: {
-          mac: mac.toLowerCase(),
-          localTime: { gte: cutoffTime },
-          scan: {
-            endpointId: endpoint.id,
-          },
-        },
-        orderBy: {
-          localTime: "desc",
-        },
-        include: {
-          scan: true,
-        },
-      });
-
-      if (reading) {
-        console.log(
-          `Found reading from ${endpoint.name} for ${mac}: rssi=${reading.rssi}, localTime=${reading.localTime?.toISOString()}`,
-        );
+    // Map readings to include endpoint coordinates
+    const readings = [];
+    for (const [endpointId, reading] of readingsByEndpoint) {
+      const endpoint = endpoints.find((e) => e.id === endpointId);
+      if (endpoint) {
         readings.push({
           endpointId: endpoint.id,
           endpointName: endpoint.name,
@@ -120,12 +118,9 @@ class Trilateration {
           distance: this.rssiToDistance(reading.rssi),
           timestamp: reading.localTime,
         });
-      } else {
-        console.log(`No reading found from ${endpoint.name} for ${mac}`);
       }
     }
 
-    console.log(`Total readings found for ${mac}: ${readings.length}`);
     return readings;
   }
 
@@ -253,18 +248,20 @@ class Trilateration {
   }
 
   /**
-   * Calculate position for a specific device
+   * Calculate position for a specific device (OPTIMIZED)
    * @param {string} mac - Device MAC address
+   * @param {Array} endpoints - Pre-fetched endpoints to avoid extra query
    * @returns {Promise<Object|null>} Position object or null
    */
-  async calculatePositionForDevice(mac) {
+  async calculatePositionForDevice(mac, endpoints = null) {
     // Get recent readings from all endpoints
-    const readings = await this.getRecentReadingsForDevice(mac);
+    const readings = await this.getRecentReadingsForDevice(
+      mac,
+      null,
+      endpoints,
+    );
 
     if (readings.length < this.minEndpointsRequired) {
-      console.log(
-        `Insufficient readings for ${mac}: ${readings.length}/${this.minEndpointsRequired} required`,
-      );
       return null;
     }
 
@@ -277,9 +274,6 @@ class Trilateration {
 
     // Only return if confidence meets threshold
     if (position.confidence < this.minConfidenceThreshold) {
-      console.log(
-        `Low confidence position for ${mac}: ${position.confidence.toFixed(2)}`,
-      );
       return null;
     }
 
@@ -369,23 +363,104 @@ class Trilateration {
   }
 
   /**
-   * Calculate and save positions for all devices
+   * Calculate and save positions for all devices (OPTIMIZED with batching)
+   * Uses single query to get all data, reduces database round-trips
    * @returns {Promise<Array>} Array of saved positions
    */
   async processAllDevices() {
-    const positions = await this.calculateAllPositions();
-    const savedPositions = [];
+    const cutoffTime = new Date(Date.now() - this.maxReadingAge * 1000);
 
-    for (const position of positions) {
-      try {
-        const saved = await this.savePosition(position);
-        savedPositions.push(saved);
-      } catch (error) {
-        console.error(`Error saving position for ${position.mac}:`, error);
+    // Fetch all endpoints ONCE (reuse for all devices)
+    const endpoints = await prisma.endpoint.findMany({
+      where: {
+        isActive: true,
+        x: { not: null },
+        y: { not: null },
+      },
+    });
+
+    // Get all unique MAC addresses from recent readings in ONE query
+    const recentReadings = await prisma.reading.findMany({
+      where: {
+        localTime: { gte: cutoffTime },
+      },
+      distinct: ["mac"],
+      select: {
+        mac: true,
+      },
+    });
+
+    if (recentReadings.length === 0) {
+      return [];
+    }
+
+    // Calculate positions for all devices
+    const positions = [];
+    for (const reading of recentReadings) {
+      const position = await this.calculatePositionForDevice(
+        reading.mac,
+        endpoints,
+      );
+      if (position) {
+        positions.push(position);
       }
     }
 
-    console.log(`Processed ${savedPositions.length} device positions`);
+    // Batch save all positions efficiently
+    const savedPositions = [];
+    if (positions.length > 0) {
+      // Get all unique users from endpoint IDs
+      const endpointIds = [...new Set(positions.flatMap((p) => p.endpointIds))];
+      const endpointMap = await prisma.endpoint.findMany({
+        where: { id: { in: endpointIds } },
+        select: { id: true, userId: true },
+      });
+
+      const userMap = new Map(endpointMap.map((e) => [e.id, e.userId]));
+
+      // Process positions by user to batch operations
+      for (const position of positions) {
+        try {
+          const userId = userMap.get(position.endpointIds[0]);
+          if (!userId) continue;
+
+          // Find or create device in bulk
+          let device = await prisma.device.findFirst({
+            where: {
+              mac: position.mac,
+              userId: userId,
+            },
+          });
+
+          if (!device) {
+            device = await prisma.device.create({
+              data: {
+                mac: position.mac,
+                userId: userId,
+              },
+            });
+          }
+
+          // Create device position
+          const saved = await prisma.devicePosition.create({
+            data: {
+              deviceId: device.id,
+              x: position.x,
+              y: position.y,
+              endpointIds: position.endpointIds,
+            },
+          });
+
+          savedPositions.push(saved);
+        } catch (error) {
+          // Log errors for debugging but don't spam for every failed position
+          console.error(
+            `Error saving position for ${position.mac}: ${error.message}`,
+          );
+        }
+      }
+    }
+
     return savedPositions;
   }
 }

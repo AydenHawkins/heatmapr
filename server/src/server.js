@@ -52,7 +52,9 @@ const validator = new EndpointValidator(5, 5);
 validator.start();
 
 // Start position calculator service - NEW
-const positionCalculator = new PositionCalculator(10); // Calculate every 10 seconds
+// OPTIMIZED: Increased interval to 30 seconds to reduce database load
+// Removed excessive logging and implemented batch querying
+const positionCalculator = new PositionCalculator(30); // Calculate every 30 seconds (reduced from 10)
 positionCalculator.start();
 
 // Graceful shutdown handler

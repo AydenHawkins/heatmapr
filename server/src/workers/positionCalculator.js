@@ -50,7 +50,6 @@ class PositionCalculator {
   async calculatePositions() {
     // Prevent overlapping calculations
     if (this.isProcessing) {
-      console.log("Position calculation already in progress, skipping...");
       return;
     }
 
@@ -61,6 +60,7 @@ class PositionCalculator {
       const positions = await positioningService.processAllDevices();
       const duration = Date.now() - startTime;
 
+      // Only log if positions were actually calculated
       if (positions.length > 0) {
         console.log(
           `Calculated ${positions.length} positions in ${duration}ms`,
