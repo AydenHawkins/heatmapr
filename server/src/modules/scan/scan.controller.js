@@ -73,6 +73,13 @@ class ScanController {
    */
   async createScan(req, res) {
     try {
+      // Check if request body exists
+      if (!req.body || typeof req.body !== "object") {
+        return res.status(400).json({
+          error: "Request body is required",
+        });
+      }
+
       const { timestamp, readings } = req.body;
       const endpointId = req.endpoint.id;
 
