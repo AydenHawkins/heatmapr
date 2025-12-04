@@ -4,7 +4,15 @@ const globals = require("globals");
 module.exports = [
   js.configs.recommended,
   {
-    ignores: ["**/__tests__/**", "**/*.test.js", "**/*.spec.js"],
+    ignores: [
+      "**/__tests__/**",
+      "**/*.test.js",
+      "**/*.spec.js",
+      "coverage/**",
+      "dist/**",
+      "build/**",
+      "node_modules/**",
+    ],
   },
   {
     files: ["**/*.js"],

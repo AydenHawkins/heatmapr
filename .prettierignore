@@ -1,0 +1,9 @@
+# Coverage reports
+server/coverage
+
+# Dependencies
+node_modules
+
+# Build outputs
+dist
+build
