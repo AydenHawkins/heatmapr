@@ -56,7 +56,7 @@ function isValidTimestamp(timestamp) {
 }
 
 /**
- * Validates localTime format (HH:MM:SS.sssZ or similar ISO time)
+ * Validates localTime format (HH:MM:SS or HH:MM:SS.microseconds, with or without Z)
  * @param {any} localTime - Local time to validate
  * @returns {boolean} - True if valid format, false otherwise
  */
@@ -64,7 +64,8 @@ function isValidLocalTime(localTime) {
   if (typeof localTime !== "string") {
     return false;
   }
-  const timeRegex = /^\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/;
+  // Accept HH:MM:SS with optional fractional seconds (1-6 digits) and optional Z
+  const timeRegex = /^\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z?$/;
   return timeRegex.test(localTime);
 }
 
