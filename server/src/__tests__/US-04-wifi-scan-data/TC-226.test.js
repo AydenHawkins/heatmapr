@@ -57,7 +57,7 @@ describe("TC-226: Concurrent scan data from multiple endpoints", () => {
           timestamp: now.toISOString().split("T")[0],
           readings: [
             {
-              mac: `${endpoint.id.toString(16).padStart(2, "0")}:BB:CC:DD:EE:${i.toString(16).padStart(2, "0")}`,
+              mac: `${(endpoint.id % 256).toString(16).padStart(2, "0")}:BB:CC:DD:EE:${i.toString(16).padStart(2, "0")}`,
               rssi: -50 - i,
               localTime: now.toISOString().split("T")[1],
             },
@@ -115,7 +115,7 @@ describe("TC-226: Concurrent scan data from multiple endpoints", () => {
 
       for (let i = 0; i < scansPerEndpoint; i++) {
         const now = new Date();
-        const mac = `${endpoint.id.toString(16).padStart(2, "0")}:${endpoint.id.toString(16).padStart(2, "0")}:${endpoint.id.toString(16).padStart(2, "0")}:DD:EE:${i.toString(16).padStart(2, "0")}`;
+        const mac = `${(endpoint.id % 256).toString(16).padStart(2, "0")}:${(endpoint.id % 256).toString(16).padStart(2, "0")}:${(endpoint.id % 256).toString(16).padStart(2, "0")}:DD:EE:${i.toString(16).padStart(2, "0")}`;
         const rssi = -40 - endpoint.id - i;
 
         const scanData = {
@@ -235,7 +235,7 @@ describe("TC-226: Concurrent scan data from multiple endpoints", () => {
           timestamp: now.toISOString().split("T")[0],
           readings: [
             {
-              mac: `CC:CC:CC:CC:${i.toString(16).padStart(2, "0")}:${endpoint.id.toString(16).padStart(2, "0")}`,
+              mac: `CC:CC:CC:CC:${i.toString(16).padStart(2, "0")}:${(endpoint.id % 256).toString(16).padStart(2, "0")}`,
               rssi: -60,
               localTime: now.toISOString().split("T")[1],
             },
@@ -282,7 +282,7 @@ describe("TC-226: Concurrent scan data from multiple endpoints", () => {
 
         for (let j = 0; j < readingsPerScan; j++) {
           readings.push({
-            mac: `DD:${endpoint.id.toString(16).padStart(2, "0")}:CC:${i.toString(16).padStart(2, "0")}:${j.toString(16).padStart(2, "0")}:FF`,
+            mac: `DD:${(endpoint.id % 256).toString(16).padStart(2, "0")}:CC:${i.toString(16).padStart(2, "0")}:${j.toString(16).padStart(2, "0")}:FF`,
             rssi: -40 - j * 5,
             localTime: now.toISOString().split("T")[1],
           });
@@ -345,7 +345,7 @@ describe("TC-226: Concurrent scan data from multiple endpoints", () => {
           timestamp: now.toISOString().split("T")[0],
           readings: [
             {
-              mac: `EE:${epIndex.toString(16).padStart(2, "0")}:CC:DD:EE:${i.toString(16).padStart(2, "0")}`,
+              mac: `EE:${(epIndex % 256).toString(16).padStart(2, "0")}:CC:DD:EE:${i.toString(16).padStart(2, "0")}`,
               rssi: rssiBase - i,
               localTime: now.toISOString().split("T")[1],
             },
