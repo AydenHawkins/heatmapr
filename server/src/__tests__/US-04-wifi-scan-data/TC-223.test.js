@@ -93,7 +93,7 @@ describe("TC-223: Timestamp is stored accurately", () => {
         timestamp: testDate.toISOString().split("T")[0],
         readings: [
           {
-            mac: `AA:BB:CC:DD:EE:${ms.toString(16).padStart(2, "0")}`,
+            mac: `AA:BB:CC:DD:EE:${(ms % 256).toString(16).padStart(2, "0")}`,
             rssi: -50,
             localTime: testDate.toISOString().split("T")[1],
           },

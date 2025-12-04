@@ -235,7 +235,7 @@ describe("TC-227: Sustained data flow over time", () => {
         timestamp: now.toISOString().split("T")[0],
         readings: [
           {
-            mac: `DD:DD:DD:DD:DD:${scanIds.length.toString(16).padStart(2, "0")}`,
+            mac: `DD:DD:DD:DD:DD:${(scanIds.length % 256).toString(16).padStart(2, "0")}`,
             rssi: -55,
             localTime: now.toISOString().split("T")[1],
           },
@@ -313,7 +313,7 @@ describe("TC-227: Sustained data flow over time", () => {
             timestamp: now.toISOString().split("T")[0],
             readings: [
               {
-                mac: `EE:${ep.id.toString(16).padStart(2, "0")}:CC:DD:EE:${i.toString(16).padStart(2, "0")}`,
+                mac: `EE:${(ep.id % 256).toString(16).padStart(2, "0")}:CC:DD:EE:${i.toString(16).padStart(2, "0")}`,
                 rssi: -50 - i,
                 localTime: now.toISOString().split("T")[1],
               },
