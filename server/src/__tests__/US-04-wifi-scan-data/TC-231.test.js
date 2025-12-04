@@ -32,7 +32,7 @@ describe("TC-231: Extreme RSSI values", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should handle extremely low RSSI value (-200 dBm)", async () => {

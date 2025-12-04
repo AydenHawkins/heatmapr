@@ -40,7 +40,7 @@ describe("TC-245: Scan data sent during server shutdown", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test.skip("should handle requests during server shutdown gracefully", async () => {

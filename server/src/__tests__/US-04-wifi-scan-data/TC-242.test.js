@@ -40,7 +40,7 @@ describe("TC-242: Connection lost during bulk transfer", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test.skip("should handle connection lost during bulk transfer", async () => {

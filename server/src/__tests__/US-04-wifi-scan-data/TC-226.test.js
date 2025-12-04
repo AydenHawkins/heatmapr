@@ -40,7 +40,7 @@ describe("TC-226: Concurrent scan data from multiple endpoints", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should handle concurrent submissions from 5 endpoints", async () => {

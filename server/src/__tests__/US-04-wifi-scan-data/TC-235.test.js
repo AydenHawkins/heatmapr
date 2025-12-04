@@ -32,7 +32,7 @@ describe("TC-235: Missing timestamp", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should reject scan data with missing timestamp", async () => {

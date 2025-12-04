@@ -36,7 +36,7 @@ describe("TC-200: Query returns online status for active endpoint", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should return online status when endpoint has sent recent status message", async () => {

@@ -37,7 +37,7 @@ describe("TC-219: Scan data is stored in real-time", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should make scan data available within acceptable latency (< 1 second)", async () => {

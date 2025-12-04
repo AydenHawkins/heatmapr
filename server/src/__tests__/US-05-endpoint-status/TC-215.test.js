@@ -37,7 +37,7 @@ describe("TC-215: Concurrent queries during status update", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should return consistent state (no partial/corrupted data) during concurrent query and update", async () => {

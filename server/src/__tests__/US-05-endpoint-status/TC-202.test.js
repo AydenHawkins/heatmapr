@@ -50,7 +50,7 @@ describe("TC-202: Query returns status for multiple endpoints", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should return status for all endpoints with various online/offline states", async () => {

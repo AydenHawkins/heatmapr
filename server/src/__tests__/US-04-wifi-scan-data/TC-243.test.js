@@ -40,7 +40,7 @@ describe("TC-243: Database storage full", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test.skip("should handle database storage full gracefully", async () => {

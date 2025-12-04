@@ -32,7 +32,7 @@ describe("TC-238: Invalid timestamp format", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should reject scan with invalid timestamp string", async () => {

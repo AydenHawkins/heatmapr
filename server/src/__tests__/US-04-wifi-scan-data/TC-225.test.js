@@ -35,7 +35,7 @@ describe("TC-225: Large batch of scan data is stored without loss", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should store 100 scan records without loss", async () => {

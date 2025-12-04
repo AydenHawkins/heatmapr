@@ -28,7 +28,7 @@ describe("TC-207: Query for non-existent endpoint", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should return 404 when querying for non-existent endpoint by ID", async () => {

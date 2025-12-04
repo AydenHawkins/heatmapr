@@ -22,7 +22,7 @@ describe("TC-244: Scan data sent before endpoint initialization", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should reject scan data with non-existent API key", async () => {

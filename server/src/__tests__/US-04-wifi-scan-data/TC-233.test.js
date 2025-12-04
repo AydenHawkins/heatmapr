@@ -32,7 +32,7 @@ describe("TC-233: Missing MAC address in a reading", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should reject scan data with missing MAC address", async () => {

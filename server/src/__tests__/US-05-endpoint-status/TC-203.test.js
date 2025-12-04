@@ -39,7 +39,7 @@ describe("TC-203: Status reflects most recent message", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should reflect the most recent status message timestamp", async () => {

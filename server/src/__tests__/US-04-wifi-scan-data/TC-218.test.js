@@ -48,7 +48,7 @@ describe("TC-218: Scan data from multiple endpoints is stored", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should store scan data from multiple endpoints with correct attribution", async () => {

@@ -32,7 +32,7 @@ describe("TC-229: Scan data with future timestamp", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should handle future timestamp", async () => {

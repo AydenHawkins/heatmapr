@@ -38,7 +38,7 @@ describe("TC-205: Endpoint transitions from online to offline", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should show offline status with preserved timestamp after timeout period", async () => {

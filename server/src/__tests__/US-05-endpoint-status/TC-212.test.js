@@ -15,12 +15,12 @@ const { cleanupTestData } = require("../helpers/dbHelpers");
 describe("TC-212: Query with invalid endpoint identifier format", () => {
   // Setup: Create test data before each test
   beforeEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should return error response for improperly formatted endpoint ID", async () => {

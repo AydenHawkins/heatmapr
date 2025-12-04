@@ -32,7 +32,7 @@ describe("TC-240: Empty payload (no data sent)", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should reject completely empty payload", async () => {

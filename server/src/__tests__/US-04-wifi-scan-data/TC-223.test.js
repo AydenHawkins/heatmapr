@@ -35,7 +35,7 @@ describe("TC-223: Timestamp is stored accurately", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should store timestamp with millisecond precision", async () => {

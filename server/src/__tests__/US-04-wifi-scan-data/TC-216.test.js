@@ -35,7 +35,7 @@ describe("TC-216: Single scan data record is stored successfully", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should store and retrieve single Wi-Fi scan record with all fields intact", async () => {

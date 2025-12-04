@@ -35,7 +35,7 @@ describe("TC-220: All required fields are stored correctly", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should store MAC address, RSSI, and timestamp with correct data types", async () => {

@@ -32,7 +32,7 @@ describe("TC-232: MAC address variations", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should handle uppercase MAC address", async () => {

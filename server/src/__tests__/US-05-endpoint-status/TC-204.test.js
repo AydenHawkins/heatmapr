@@ -36,7 +36,7 @@ describe("TC-204: Timestamp format is valid and parseable", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should return timestamp in valid ISO 8601 format", async () => {

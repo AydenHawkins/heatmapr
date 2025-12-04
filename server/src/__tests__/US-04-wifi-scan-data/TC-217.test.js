@@ -35,7 +35,7 @@ describe("TC-217: Multiple scan records from single endpoint are stored", () => 
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should store all multiple scan records without loss", async () => {

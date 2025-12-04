@@ -38,7 +38,7 @@ describe("TC-209: Query immediately after status message received", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should immediately reflect status update with minimal latency", async () => {

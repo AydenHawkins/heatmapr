@@ -32,7 +32,7 @@ describe("TC-228: Duplicate scan data (same MAC, timestamp, RSSI)", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should handle duplicate scan data consistently", async () => {

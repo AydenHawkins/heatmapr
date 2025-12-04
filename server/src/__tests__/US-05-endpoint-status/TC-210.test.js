@@ -42,7 +42,7 @@ describe("TC-210: Endpoint at boundary of online/offline threshold", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should be online when lastSeen is just before timeout boundary", async () => {

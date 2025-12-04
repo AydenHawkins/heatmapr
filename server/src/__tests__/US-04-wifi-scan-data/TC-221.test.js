@@ -35,7 +35,7 @@ describe("TC-221: MAC address format is preserved", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should accept and normalize uppercase MAC addresses with colons", async () => {

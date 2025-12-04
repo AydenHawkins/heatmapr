@@ -38,7 +38,7 @@ describe("TC-206: Endpoint transitions from offline to online", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should show online status with new timestamp after coming back online", async () => {

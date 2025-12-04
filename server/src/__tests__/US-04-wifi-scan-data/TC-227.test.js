@@ -35,7 +35,7 @@ describe("TC-227: Sustained data flow over time", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should handle continuous data flow for 1 minute without data loss", async () => {

@@ -32,7 +32,7 @@ describe("TC-237: Invalid RSSI data type", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should reject scan with RSSI as string", async () => {

@@ -35,7 +35,7 @@ describe("TC-222: RSSI value is stored accurately", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should store various RSSI values as accurate integers", async () => {

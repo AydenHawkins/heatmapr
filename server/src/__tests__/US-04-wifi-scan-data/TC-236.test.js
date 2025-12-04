@@ -32,7 +32,7 @@ describe("TC-236: Invalid MAC address format", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should reject scan with invalid MAC address string", async () => {

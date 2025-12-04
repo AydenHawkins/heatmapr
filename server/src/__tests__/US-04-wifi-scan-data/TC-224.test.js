@@ -42,7 +42,7 @@ describe("TC-224: Endpoint identifier is associated with scan data", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should associate scan data with correct endpoint identifier", async () => {

@@ -32,7 +32,7 @@ describe("TC-230: Scan data with old timestamp", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should handle old timestamp from 2020", async () => {

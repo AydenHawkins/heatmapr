@@ -32,7 +32,7 @@ describe("TC-239: Malformed JSON payload", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should reject malformed JSON (missing closing brace)", async () => {

@@ -40,7 +40,7 @@ describe("TC-208: First status message from new endpoint", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should show online status with first message timestamp", async () => {

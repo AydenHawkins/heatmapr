@@ -40,7 +40,7 @@ describe("TC-241: Database unavailable", () => {
   });
 
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test.skip("should handle database unavailable gracefully", async () => {

@@ -36,7 +36,7 @@ describe("TC-201: Query returns offline status for inactive endpoint", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should return offline status when endpoint has not sent status within timeout period", async () => {

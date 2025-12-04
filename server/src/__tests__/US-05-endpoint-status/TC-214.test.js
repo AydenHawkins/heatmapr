@@ -37,7 +37,7 @@ describe("TC-214: Concurrent status updates from same endpoint", () => {
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should show most recent timestamp after multiple rapid updates with no data corruption", async () => {

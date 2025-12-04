@@ -16,12 +16,12 @@ const { cleanupTestData } = require("../helpers/dbHelpers");
 describe("TC-213: Empty database - query all endpoints", () => {
   // Setup: Ensure database is clean before each test
   beforeEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   // Teardown: Clean up test data after each test
   afterEach(async () => {
-    await cleanupTestData();
+    await cleanupTestData({ userIds: [testUser.id] });
   });
 
   test("should return empty result set when no endpoints exist", async () => {
