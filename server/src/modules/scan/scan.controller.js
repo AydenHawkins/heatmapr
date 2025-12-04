@@ -1,7 +1,7 @@
 const scanService = require("./scan.service");
 
 /**
- * Validates MAC address format (XX:XX:XX:XX:XX:XX where X is 0-9 or A-F)
+ * Validates MAC address format (XX:XX:XX:XX:XX:XX or XX-XX-XX-XX-XX-XX where X is 0-9 or A-F)
  * @param {string} mac - MAC address to validate
  * @returns {boolean} - True if valid, false otherwise
  */
@@ -9,7 +9,7 @@ function isValidMacAddress(mac) {
   if (typeof mac !== "string") {
     return false;
   }
-  const macRegex = /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/;
+  const macRegex = /^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$/;
   return macRegex.test(mac);
 }
 
