@@ -1,0 +1,12 @@
+# Coverage reports
+coverage
+
+# Dependencies
+node_modules
+
+# Build outputs
+dist
+build
+
+# Generated files
+generated
