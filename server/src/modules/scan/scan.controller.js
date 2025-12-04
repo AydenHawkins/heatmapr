@@ -113,7 +113,12 @@ class ScanController {
       // Validate each reading has required fields
       for (let i = 0; i < readings.length; i++) {
         const reading = readings[i];
-        if (!reading.mac || !reading.rssi || !reading.localTime) {
+        if (
+          !reading.mac ||
+          !("rssi" in reading) ||
+          reading.rssi === null ||
+          !reading.localTime
+        ) {
           return res.status(400).json({
             error: `Reading at index ${i} is missing required fields (mac, rssi, localTime)`,
           });
