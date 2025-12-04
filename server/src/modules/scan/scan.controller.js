@@ -14,11 +14,16 @@ function isValidMacAddress(mac) {
 }
 
 /**
- * Validates RSSI value is a valid integer
+ * Validates RSSI value is a valid integer (or string that can be converted to integer)
  * @param {any} rssi - RSSI value to validate
- * @returns {boolean} - True if valid integer, false otherwise
+ * @returns {boolean} - True if valid integer or string integer, false otherwise
  */
 function isValidRssi(rssi) {
+  // Accept both number and string
+  if (typeof rssi === "string") {
+    const parsed = parseInt(rssi, 10);
+    return !isNaN(parsed) && parsed.toString() === rssi;
+  }
   if (typeof rssi !== "number") {
     return false;
   }
