@@ -35,13 +35,13 @@ app.use("/api/heartbeat", heartbeatRouter);
 app.use("/api/positions", positionRouter);
 app.use("/api/floorplan", floorPlanRouter);
 app.use(
-  "/uploads",
-  express.static(path.join(__dirname, "..", "public", "uploads")),
+    "/uploads",
+    express.static(path.join(__dirname, "..", "public", "uploads"))
 );
 
 // Health check endpoint
 app.get("/health", (req, res) => {
-  res.json({ status: "ok", timestamp: new Date().toISOString() });
+    res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
 // Centralized error handling middleware
@@ -52,22 +52,24 @@ const validator = new EndpointValidator(5, 5);
 validator.start();
 
 // Start position calculator service - NEW
-const positionCalculator = new PositionCalculator(10); // Calculate every 10 seconds
+// OPTIMIZED: Increased interval to 30 seconds to reduce database load
+// Removed excessive logging and implemented batch querying
+const positionCalculator = new PositionCalculator(30); // Calculate every 30 seconds (reduced from 10)
 positionCalculator.start();
 
 // Graceful shutdown handler
 const gracefulShutdown = async (signal) => {
-  console.log(`${signal} received, shutting down gracefully...`);
+    console.log(`${signal} received, shutting down gracefully...`);
 
-  // Stop workers
-  validator.stop();
-  positionCalculator.stop();
+    // Stop workers
+    validator.stop();
+    positionCalculator.stop();
 
-  // Close Prisma connection
-  await prisma.$disconnect();
-  console.log("Database connections closed");
+    // Close Prisma connection
+    await prisma.$disconnect();
+    console.log("Database connections closed");
 
-  process.exit(0);
+    process.exit(0);
 };
 
 process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
@@ -76,6 +78,6 @@ process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 // Start server
 const PORT = process.env.PORT || 5001;
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server running on port ${PORT}`);
-  console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
+    console.log(`Server running on port ${PORT}`);
+    console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
 });

@@ -32,6 +32,36 @@ function isValidRssi(rssi) {
 }
 
 /**
+ * Validates timestamp format (YYYY-MM-DD)
+ * @param {any} timestamp - Timestamp to validate
+ * @returns {boolean} - True if valid format, false otherwise
+ */
+function isValidTimestamp(timestamp) {
+  if (typeof timestamp !== "string") {
+    return false;
+  }
+  const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+  if (!dateRegex.test(timestamp)) {
+    return false;
+  }
+  const date = new Date(timestamp);
+  return !isNaN(date.getTime()) && timestamp === date.toISOString().split("T")[0];
+}
+
+/**
+ * Validates localTime format (HH:MM:SS.sssZ or similar ISO time)
+ * @param {any} localTime - Local time to validate
+ * @returns {boolean} - True if valid format, false otherwise
+ */
+function isValidLocalTime(localTime) {
+  if (typeof localTime !== "string") {
+    return false;
+  }
+  const timeRegex = /^\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/;
+  return timeRegex.test(localTime);
+}
+
+/**
  * Controller for handling scan-related HTTP requests
  * Validates input, calls service layer, and returns appropriate responses
  */
