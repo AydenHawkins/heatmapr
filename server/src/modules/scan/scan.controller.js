@@ -14,6 +14,24 @@ function isValidMacAddress(mac) {
 }
 
 /**
+ * Validates RSSI value is a valid integer
+ * @param {any} rssi - RSSI value to validate
+ * @returns {boolean} - True if valid integer, false otherwise
+ */
+function isValidRssi(rssi) {
+  if (typeof rssi !== "number") {
+    return false;
+  }
+  if (isNaN(rssi)) {
+    return false;
+  }
+  if (!Number.isInteger(rssi)) {
+    return false;
+  }
+  return true;
+}
+
+/**
  * Controller for handling scan-related HTTP requests
  * Validates input, calls service layer, and returns appropriate responses
  */
@@ -58,6 +76,13 @@ class ScanController {
         if (!isValidMacAddress(reading.mac)) {
           return res.status(400).json({
             error: `Reading at index ${i} has invalid MAC address format. Expected format: XX:XX:XX:XX:XX:XX (e.g., AA:BB:CC:DD:EE:FF)`,
+          });
+        }
+
+        // Validate RSSI is a valid integer
+        if (!isValidRssi(reading.rssi)) {
+          return res.status(400).json({
+            error: `Reading at index ${i} has invalid RSSI value. RSSI must be an integer (e.g., -50, -70)`,
           });
         }
       }
