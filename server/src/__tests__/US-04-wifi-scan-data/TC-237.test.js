@@ -5,10 +5,10 @@
  * analysis later.
  *
  * Test Case: TC-237
- * Description: Invalid RSSI data type (e.g., string instead of integer)
+ * Description: RSSI data type validation (accepts integer or numeric string, rejects other types)
  * Precondition: Server is running
- * Action: Send scan data with RSSI as wrong data type
- * Expected Result: Request is rejected with validation error (400 Bad Request)
+ * Action: Send scan data with various RSSI data types
+ * Expected Result: Accepts integers and numeric strings (e.g., "-50"), rejects non-numeric types
  */
 
 const { makeRequest } = require("../helpers/testHelpers");
@@ -35,10 +35,10 @@ describe("TC-237: Invalid RSSI data type", () => {
     await cleanupTestData({ userIds: [testUser.id] });
   });
 
-  test("should reject scan with RSSI as string", async () => {
+  test("should accept scan with RSSI as numeric string", async () => {
     // PRECONDITION: Server is running (verified by test setup)
 
-    // ACTION: Send scan data with RSSI as string instead of integer
+    // ACTION: Send scan data with RSSI as numeric string (valid from Pi)
     const now = new Date();
     const scanData = {
       timestamp: now.toISOString().split("T")[0],
@@ -51,15 +51,15 @@ describe("TC-237: Invalid RSSI data type", () => {
       ],
     };
 
-    // EXPECTED RESULT: Request is rejected with validation error
+    // EXPECTED RESULT: Request is accepted and converted to integer
     const response = await makeRequest()
       .post("/api/scans")
       .set("x-api-key", endpoint.apiKey)
       .send(scanData)
-      .expect(400)
+      .expect(201)
       .expect("Content-Type", /json/);
 
-    expect(response.body).toHaveProperty("error");
+    expect(response.body).toHaveProperty("id");
   });
 
   test("should reject scan with RSSI as boolean", async () => {
