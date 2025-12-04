@@ -28,7 +28,6 @@ describe("TC-227: Sustained data flow over time", () => {
     testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
-      name: "test-endpoint-sustained",
       isActive: true,
     });
   });

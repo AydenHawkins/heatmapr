@@ -28,7 +28,6 @@ describe("TC-225: Large batch of scan data is stored without loss", () => {
     testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
-      name: "test-endpoint-batch",
       isActive: true,
     });
   });
