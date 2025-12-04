@@ -10,18 +10,9 @@
  */
 
 const { makeRequest } = require("../helpers/testHelpers");
-const { cleanupTestData } = require("../helpers/dbHelpers");
 
 describe("TC-211: Malformed query request", () => {
-  // Setup: Create test data before each test
-  beforeEach(async () => {
-    await cleanupTestData({ userIds: [testUser.id] });
-  });
-
-  // Teardown: Clean up test data after each test
-  afterEach(async () => {
-    await cleanupTestData({ userIds: [testUser.id] });
-  });
+  // No setup/teardown needed - these tests only validate query parameter handling
 
   test("should return 400 for non-numeric endpoint ID", async () => {
     // ACTION: Send query with non-numeric ID
