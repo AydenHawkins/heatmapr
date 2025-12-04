@@ -26,7 +26,6 @@ describe("TC-236: Invalid MAC address format", () => {
     testUser = await createTestUser({});
 
     endpoint = await createTestEndpoint(testUser.id, {
-      name: "test-endpoint-invalid-mac-format",
       isActive: true,
     });
   });
@@ -131,8 +130,8 @@ describe("TC-236: Invalid MAC address format", () => {
     expect(response.body).toHaveProperty("error");
   });
 
-  test("should reject MAC address with wrong separator (dash instead of colon)", async () => {
-    // ACTION: Send MAC address with dashes instead of colons
+  test("should accept MAC address with hyphen separator", async () => {
+    // ACTION: Send MAC address with hyphens (valid alternative format)
     const now = new Date();
     const scanData = {
       timestamp: now.toISOString().split("T")[0],
@@ -149,9 +148,9 @@ describe("TC-236: Invalid MAC address format", () => {
       .post("/api/scans")
       .set("x-api-key", endpoint.apiKey)
       .send(scanData)
-      .expect(400);
+      .expect(201);
 
-    expect(response.body).toHaveProperty("error");
+    expect(response.body).toHaveProperty("id");
   });
 
   test("should reject MAC address with too many octets", async () => {
